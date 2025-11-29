@@ -1,6 +1,6 @@
 # NIMONSCOOKED
 
-Repository ini dibuat untuk memenuhi Tugas Besar IF2010 Pemrograman Berorientasi Objek 2025/2026
+Repository ini dibuat untuk memenuhi Tugas Besar IF2010 Pemrograman Berorientasi Objek 2025/2026  
 Proyek ini menggunakan Gradle sebagai builder dan JavaFX untuk membuat antarmuka game.
 
 ## Member List
@@ -22,17 +22,17 @@ Proyek ini menggunakan Gradle sebagai builder dan JavaFX untuk membuat antarmuka
 
 ## Direktori
 
-nimonscooked/
-├── src/
-│   ├── main/
-│   │   ├── java/
-│   │   │   └── com/nimonscooked/
-│   │   │       └── fdsfdsfsfdf
-│   │   └── resources/
-│   └── test/
-│       └── java/
-├── build.gradle
-├── settings.gradle
-└── README.md
+nimonscooked/  
+├── src/  
+│   ├── main/  
+│   │   ├── java/  
+│   │   │   └── com/nimonscooked/  
+│   │   │       └── fdsfdsfsfdf  
+│   │   └── resources/  
+│   └── test/  
+│       └── java/  
+├── build.gradle  
+├── settings.gradle  
+└── README.md  
 
 nanti malas
