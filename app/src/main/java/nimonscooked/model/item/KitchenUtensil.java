@@ -1,4 +1,49 @@
 package nimonscooked.model.item;
 
-public class KitchenUtensil {
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Abstract class untuk kitchen utensils
+ */
+
+public abstract class KitchenUtensil extends Item {
+    protected List<Preparable> contents;  // ingredient yang ada di dalam
+    protected int maxCapacity; 
+
+    public KitchenUtensil(String name, int maxCapacity) {
+        super(name);
+        this.contents = new ArrayList<>();
+        this.maxCapacity = maxCapacity;
+    }
+
+    // mengecek apakah penuh
+    public boolean isFull() {
+        return contents.size() >= maxCapacity;
+    }
+
+    // mengecek apakah kosong
+    public boolean isEmpty() {
+        return contents.isEmpty();
+    }
+
+    // menambahkan item
+    public void addContent(Preparable item) {
+        if (!isFull()) {
+            contents.add(item);
+        }
+    }
+
+    // membersihkan semua isi
+    public void clearContents() {
+        contents.clear();
+    }
+
+    @Override
+    public String toString() {
+        if (contents.isEmpty()) {
+            return name + " (Empty)";
+        }
+        return name + " [" + contents.size() + "/" + maxCapacity + " items]";
+    }
 }
