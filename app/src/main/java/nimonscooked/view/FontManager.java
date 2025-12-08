@@ -23,8 +23,8 @@ public class FontManager {
     
     private void loadCustomFont() {
         try {
-            // Di folder src/main/resources/fonts/
-            InputStream fontStream = getClass().getResourceAsStream("/fonts/game-font.ttf");
+            // Di folder src/main/resources/font/
+            InputStream fontStream = getClass().getResourceAsStream("/font/game-font.ttf");
             
             if (fontStream != null) {
                 // Load font random
