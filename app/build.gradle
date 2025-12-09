@@ -34,6 +34,11 @@ java {
     }
 }
 
+javafx {
+    version = "21"
+    modules = ['javafx.controls', 'javafx.fxml', 'javafx.graphics', 'javafx.media']
+}
+
 application {
     // Define the main class for the application.
     mainClass = 'nimonscooked.Main'
