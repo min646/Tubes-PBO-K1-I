@@ -1,5 +1,11 @@
 package nimonscooked.model;
 
+import nimonscooked.model.item.Dish;
+import nimonscooked.model.item.Ingredient;
+import nimonscooked.model.item.IngredientState;
+import nimonscooked.model.item.IngredientType;
+import nimonscooked.model.item.Preparable;
+
 import java.util.ArrayList;
 import java.util.List;
 

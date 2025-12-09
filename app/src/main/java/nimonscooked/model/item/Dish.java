@@ -1,5 +1,7 @@
 package nimonscooked.model.item;
 
+import nimonscooked.model.Recipe;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -12,6 +14,10 @@ public class Dish extends Item {
     private List<Preparable> components;  // ingredient yang ada di dish
     private boolean isCooked;             // udah dimasak di oven atau belum
     private Recipe targetRecipe;          // resep target (validasi)
+
+    public Dish() {
+        this("Dish");
+    }
 
     public Dish(String name) {
         super(name);
@@ -28,8 +34,9 @@ public class Dish extends Item {
     }
 
     // menambah ingredient ke dish
-    public void addComponent(Preparable ingredient) {
+    public boolean addComponent(Preparable ingredient) {
         components.add(ingredient);
+        return true;
     }
 
     // mengambil semua ingredient di dish

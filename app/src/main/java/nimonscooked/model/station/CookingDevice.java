@@ -1,6 +1,8 @@
 package nimonscooked.model.station;
 
 import java.util.List;
+import nimonscooked.model.item.Preparable;
+import nimonscooked.model.item.Ingredient;
 
 public interface CookingDevice {
 

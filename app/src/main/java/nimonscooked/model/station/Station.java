@@ -1,5 +1,9 @@
 package nimonscooked.model.station;
 
+import nimonscooked.model.Position;
+import nimonscooked.model.Chef;
+import nimonscooked.model.item.Item;
+
 public abstract class Station {
     protected Position position;
     protected Item heldItem;

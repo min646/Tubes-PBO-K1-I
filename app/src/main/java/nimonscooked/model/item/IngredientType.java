@@ -8,6 +8,6 @@ public enum IngredientType {
     ADONAN,
     TOMAT,
     KEJU,
-    SOSI,
+    SOSIS,
     AYAM
 }

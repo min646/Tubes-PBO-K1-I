@@ -1,5 +1,9 @@
 package nimonscooked.model;
 
+import nimonscooked.model.item.Ingredient;
+import nimonscooked.model.item.IngredientState;
+import nimonscooked.model.item.IngredientType;
+
 /**
 Class untuk komponen resep
 Mendefinisikan ingredient dan state-nya 

@@ -1,4 +1,16 @@
-package miaw;
+package nimonscooked.model.station;
+
+import nimonscooked.model.item.Preparable;
+import nimonscooked.model.item.Item;
+import nimonscooked.model.item.Ingredient;
+import nimonscooked.model.item.IngredientState;
+import nimonscooked.model.item.Dish;
+import nimonscooked.model.item.Plate;
+import nimonscooked.model.item.KitchenUtensil;
+import nimonscooked.model.Chef;
+import nimonscooked.model.Position;
+import nimonscooked.model.ChefAction;
+import nimonscooked.util.GameConfig;
 
 public class CuttingStation extends Station {
     private int cuttingProgress;    

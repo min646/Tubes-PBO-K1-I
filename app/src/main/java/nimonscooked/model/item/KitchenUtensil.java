@@ -39,6 +39,10 @@ public abstract class KitchenUtensil extends Item {
         contents.clear();
     }
 
+    public List<Preparable> getContents() {
+        return new ArrayList<>(contents);
+    }
+
     @Override
     public String toString() {
         if (contents.isEmpty()) {
