@@ -1,104 +1,66 @@
 package nimonscooked.model;
 
 import nimonscooked.model.item.Dish;
-import nimonscooked.model.item.Ingredient;
-import nimonscooked.model.item.IngredientState;
-import nimonscooked.model.item.IngredientType;
 import nimonscooked.model.item.Preparable;
-
 import java.util.ArrayList;
 import java.util.List;
 
 /**
 Class untuk resep
-Mendefinisikan nama dish dan data ingredient yang diperlukan
-Contoh resep Pizza Margherita:
-- Adonan (CHOPPED)
-- Tomat (CHOPPED)
-- Keju (CHOPPED)
-[lalu dimasak di oven]
+Mendefinisikan aturan lengkap sebuah hidangan
 */
-
 public class Recipe {
-    private String name;
-    private List<RecipeComponent> components;
-    private boolean needsCooking;  // perlu dimasak di oven atau tidak
+    private String name;                              // nama hidangan
+    private List<RecipeComponent> components;         // daftar syarat ingredient
+    private int baseReward;                           // skor dasar jika berhasil
+    private int basePenalty;                          // penalti jika gagal
 
-    public Recipe(String name, boolean needsCooking) {
+    public Recipe(String name, List<RecipeComponent> components) {
         this.name = name;
-        this.components = new ArrayList<>();
-        this.needsCooking = needsCooking;
+        this.components = components;
+        this.baseReward = 120;
+        this.basePenalty = 50;
     }
 
-    // menambah komponen ke resep
-    public void addComponent(IngredientType type, IngredientState state) {
-        components.add(new RecipeComponent(type, state));
+    // mengecek apakah sebuah dish sesuai dengan resep ini
+    public boolean matches(Dish dish) {
+        List<Preparable> dishComponents = dish.getComponents();
+
+        // jumlah ingredient harus sama
+        if (dishComponents.size() != components.size()) {
+            return false;
+        }
+
+        // copy list agar tidak merusak dish asli
+        List<Preparable> remaining = new ArrayList<>(dishComponents);
+
+        // setiap komponen resep harus terpenuhi
+        for (RecipeComponent rc : components) {
+            boolean found = false;
+
+            for (int i = 0; i < remaining.size(); i++) {
+                if (rc.matches(remaining.get(i))) {
+                    remaining.remove(i); // ingredient sudah terpakai
+                    found = true;
+                    break;
+                }
+            }
+
+            // ada syarat resep yang tidak terpenuhi
+            if (!found) return false;
+        }
+        return true;
     }
 
     public String getName() {
         return name;
     }
 
-    public List<RecipeComponent> getComponents() {
-        return new ArrayList<>(components);
+    public int getReward() {
+        return baseReward;
     }
 
-    public boolean needsCooking() {
-        return needsCooking;
-    }
-
-    // memvalidasi apakah dish sesuai resep 
-    public boolean matches(Dish dish) {
-        List<Preparable> dishComponents = dish.getComponents();
-        
-        // jumlah ingredient harus sama
-        if (dishComponents.size() != components.size()) {
-            return false;
-        }
-
-        // cek setiap komponen resep ada di dish atau tidak
-        List<RecipeComponent> remainingComponents = new ArrayList<>(components);
-        
-        for (Preparable preparable : dishComponents) {
-            if (!(preparable instanceof Ingredient)) {
-                return false;
-            }
-            
-            Ingredient ingredient = (Ingredient) preparable;
-            boolean found = false;
-            
-            for (int i = 0; i < remainingComponents.size(); i++) {
-                RecipeComponent component = remainingComponents.get(i);
-                if (component.matches(ingredient)) {
-                    remainingComponents.remove(i);
-                    found = true;
-                    break;
-                }
-            }
-            
-            if (!found) {
-                return false;
-            }
-        }
-
-        // kalau resep perlu dimasak, cek apakah dish sudah dimasak
-        if (needsCooking && !dish.isCooked()) {
-            return false;
-        }
-
-        return remainingComponents.isEmpty();
-    }
-
-    @Override
-    public String toString() {
-        StringBuilder sb = new StringBuilder(name + ": ");
-        for (int i = 0; i < components.size(); i++) {
-            if (i > 0) sb.append(" + ");
-            sb.append(components.get(i).toString());
-        }
-        if (needsCooking) {
-            sb.append(" [Cook in Oven]");
-        }
-        return sb.toString();
+    public int getPenalty() {
+        return basePenalty;
     }
 }
