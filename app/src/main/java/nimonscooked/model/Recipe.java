@@ -52,8 +52,20 @@ public class Recipe {
         return true;
     }
 
+    private Dish createDishFromIngredients(List<Preparable> ingredients) {
+        Dish dish = new Dish();
+        for (Preparable ing : ingredients) {
+            dish.addComponent(ing);
+        }
+        return dish;
+    }
+
     public String getName() {
         return name;
+    }
+
+    public List<RecipeComponent> getComponents() {
+        return components; 
     }
 
     public int getReward() {

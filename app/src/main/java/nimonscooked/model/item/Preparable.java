@@ -19,4 +19,16 @@ public interface Preparable {
     
     // proses memasak
     void cook();
+
+    // membakar item
+    void burn();
+    
+    // mendapatkan state ingredient saat ini
+    IngredientState getState();
+    
+    // mengatur state ingredient
+    void setState(IngredientState state);
+    
+    // mendapatkan nama tipe ingredient
+    String getIngredientType();
 }

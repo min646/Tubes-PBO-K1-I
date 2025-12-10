@@ -34,13 +34,26 @@ public abstract class KitchenUtensil extends Item {
         }
     }
 
+    // menghapus item tertentu
+    public void removeContent(Preparable item) {
+        contents.remove(item);
+    }
+
     // membersihkan semua isi
     public void clearContents() {
         contents.clear();
     }
 
     public List<Preparable> getContents() {
-        return new ArrayList<>(contents);
+        return new ArrayList<>(contents);   // return copy
+    }
+    // mengecek jumlah ingredient
+    public int getContentCount() {
+        return contents.size();
+    }
+
+    public int getMaxCapacity() {
+        return maxCapacity;
     }
 
     @Override

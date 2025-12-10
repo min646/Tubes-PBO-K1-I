@@ -1,5 +1,7 @@
 package nimonscooked.model.item;
 
+import java.util.HashSet;
+
 /**
 Class untuk piring bersih maupun kotor
 Piring kotor bisa ditumpuk (stack)
@@ -10,9 +12,10 @@ public class Plate extends Item {
     private Dish dishOnPlate;  // dish yang ada di piring (nullable)
 
     public Plate() {
-        super("Plate");
+        super("Plate", 1);
         this.isDirty = false;
         this.dishOnPlate = null;
+        this.contents = new HashSet<>();
     }
 
     public boolean isDirty() {
@@ -30,9 +33,10 @@ public class Plate extends Item {
 
     // meletakkan dish di piring
     public void placeDish(Dish dish) {
-        if (canPlate()) {
-            this.dishOnPlate = dish;
+        if (!canPlate()) {
+            throw new IllegalStateException("Cannot plate: plate is dirty or occupied");
         }
+        this.dishOnPlate = dish;
     }
 
     // mengambil dish dari piring
@@ -40,6 +44,10 @@ public class Plate extends Item {
         Dish dish = this.dishOnPlate;
         this.dishOnPlate = null;
         return dish;
+    }
+
+    public boolean hasDish() {
+        return dishOnPlate != null;
     }
 
     // piring jadi kotor (setelah serving)
@@ -54,10 +62,18 @@ public class Plate extends Item {
     }
 
     @Override
-    public String toString() {
-        if (dishOnPlate != null) {
-            return "Plate with " + dishOnPlate.getName();
+    public Plate clone() {
+        Plate copy = new Plate();
+        copy.isDirty = this.isDirty;
+        if (this.dishOnPlate != null) {
+            copy.dishOnPlate = this.dishOnPlate.clone();
         }
-        return isDirty ? "Plate (Dirty)" : "Plate (Clean)";
+        return copy;
     }
-}
+    
+    @Override
+    public String getDisplayInfo() {
+        if (isDirty) return "Dirty Plate";
+        if (dishOnPlate != null) return "Plate with " + dishOnPlate.getDisplayInfo();
+        return "Clean Plate";
+    }

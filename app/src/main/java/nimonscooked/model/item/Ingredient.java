@@ -8,83 +8,86 @@ Implements Preparable karena bisa diproses (potong/masak)
 public class Ingredient extends Item implements Preparable {
     private IngredientType type;
     private IngredientState state;
-    
-    // untuk tracking waktu masak agar tidak gosong
-    private long cookingStartTime;
-    private static final long COOKING_DURATION = 12000; // 12 detik jadi COOKED
-    private static final long BURNING_DURATION = 24000; // 24 detik jadi BURNED
 
     public Ingredient(IngredientType type) {
-        super(type.name());
         this.type = type;
         this.state = IngredientState.RAW;
-        this.cookingStartTime = 0;
+        this.name = type.getDisplayName();
     }
 
-    // getter setter
-    public IngredientType getType() {
-        return type;
+    @Override
+    public boolean canBeChopped() {
+        // Ref Spek Map D: "Adonan, Tomat, Keju, Sosis, Ayam (perlu dipotong)"
+        return type.canBeChopped() && state == IngredientState.RAW;
     }
-
+    
+    @Override
+    public boolean canBeCooked() {
+        // Ref Spek Map D: Pizza harus dimasak SETELAH assembly
+        // Individual ingredient tidak bisa dimasak langsung
+        // (kecuali untuk map lain seperti pasta/burger)
+        return type.canBeCooked() && (state == IngredientState.CHOPPED || state == IngredientState.COOKING);
+    }
+    
+    @Override
+    public boolean canBePlacedOnPlate() {
+        // Bisa di-plate jika bukan RAW
+        return state != IngredientState.RAW;
+    }
+    
+    @Override
+    public void chop() {
+        if (!canBeChopped()) {
+            throw new InvalidInteractionException(
+                "Cannot chop " + name + " in state " + state
+            );
+        }
+        state = IngredientState.CHOPPED;
+    }
+    
+    @Override
+    public void cook() {
+        if (!canBeCooked()) {
+            throw new InvalidInteractionException(
+                "Cannot cook " + name + " in state " + state
+            );
+        }
+        state = IngredientState.COOKED;
+    }
+    
+    @Override
+    public void burn() {
+        // Bahan yang telah dimasak > 24 detik otomatis BURNED
+        state = IngredientState.BURNED;
+        this.name = "Unknown Instance";
+    }
+    
+    @Override
     public IngredientState getState() {
         return state;
     }
-
+    
     public void setState(IngredientState state) {
         this.state = state;
     }
-
-    // implement Preparable interface
+    
     @Override
-    public boolean canBeChopped() {
-        // semua ingredient di map D bisa dipotong kalau masih RAW
-        return state == IngredientState.RAW;
+    public String getIngredientType() {
+        return type.getDisplayName();
     }
-
+    
     @Override
-    public boolean canBeCooked() {
-        // di map D, semua ingredient hanya perlu dipotong
-        // karena masaknya setelah jadi pizza (di oven)
-        return false;
+    public Ingredient clone() {
+        Ingredient copy = new Ingredient(this.type);
+        copy.setState(this.state);
+        return copy;
     }
-
+    
     @Override
-    public boolean canBePlacedOnPlate() {
-        // ingredient bisa diletakkan di piring kalau udah CHOPPED
-        return state == IngredientState.CHOPPED;
-    }
-
-    @Override
-    public void chop() {
-        if (canBeChopped()) {
-            state = IngredientState.CHOPPED;
+    public String getDisplayInfo() {
+        if (state == IngredientState.BURNED) {
+            return "Unknown Instance (Burned)";
         }
-    }
-
-    @Override
-    public void cook() {
-        // tidak terpakai di map D, tapi tetap diimplementasi
-        if (canBeCooked()) {
-            state = IngredientState.COOKING;
-            cookingStartTime = System.currentTimeMillis();
-        }
-    }
-
-    // cek apakah sudah gosong
-    public void updateCookingState() {
-        if (state != IngredientState.COOKING) return;
-        
-        long elapsed = System.currentTimeMillis() - cookingStartTime;
-        
-        if (elapsed >= BURNING_DURATION) {
-            state = IngredientState.BURNED;
-        } else if (elapsed >= COOKING_DURATION) {
-            state = IngredientState.COOKED;
-        }
-    }
-
-    @Override
-    public String toString() {
-        return type.name() + " (" + state.name() + ")";
+        return name + " (" + state.getDisplayName() + ")";
     }
 }
