@@ -57,4 +57,3 @@ public abstract class Station {
         return stationType + " at " + position;
     }
 }
-
