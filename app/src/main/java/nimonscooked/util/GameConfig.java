@@ -24,7 +24,8 @@ public class GameConfig {
     public static final int ORDER_SPAWN_INTERVAL = 15000;
     
     public static final double TARGET_FPS = 60.0;
-    public static final long MOVEMENT_COOLDOWN = 70; // Per input WASD (biar gak kecepetan jalannya)
+    public static final long FRAME_TIME = (long)(1000.0 / TARGET_FPS); // 16.67ms per frame
+    public static final long MOVEMENT_COOLDOWN = 70; // Per input WASD (biar gak kecepatan jalannya)
     
     // Mw bonus 
     public static final int DASH_DISTANCE = 3;

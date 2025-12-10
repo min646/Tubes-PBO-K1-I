@@ -6,12 +6,10 @@ import javafx.scene.image.PixelWriter;
 import javafx.scene.image.WritableImage;
 import javafx.scene.paint.Color;
 
-/*
 import nimonscooked.model.Direction;
 import nimonscooked.model.TileType;
 import nimonscooked.model.item.Dish;
 import nimonscooked.model.item.IngredientState;
-*/
 import nimonscooked.util.GameConfig;
 
 
@@ -164,7 +162,6 @@ public class SpriteManager {
         return gameImages.get(name);
     }
 
-    /* PERLUU IngredientState dan TileType
     public Image getChefSprite(String chefId, Direction dir) {
         String prefix = chefId.contains("2") ? "chef2" : "chef1";
         return getSprite(prefix + "_" + dir.name().toLowerCase());
@@ -194,5 +191,8 @@ public class SpriteManager {
         }
         return getSprite(type.name().toLowerCase());
     }
-    */
+
+    public Image getScaledSprite(String name) {
+        return gameImages.get(name);
+    }
 }
