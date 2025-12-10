@@ -1,5 +1,7 @@
 package nimonscooked.util;
 
+// Menyimpan semua konstanta game secara terpusat.
+
 public class GameConfig {
     private GameConfig() {
     }
