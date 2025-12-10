@@ -12,60 +12,58 @@ Class untuk mengelola seluruh resep di game
 Menyimpan data resep dan menyediakan resep secara random
 */
 public class RecipeManager {
-
     private List<Recipe> recipes;    // semua resep yang tersedia
-    private Random random;            // untuk random order
+    private Random random;           // untuk random order
 
     public RecipeManager() {
-        recipes = new ArrayList<>();
-        random = new Random();
+        this.recipes = new ArrayList<>();
+        this.random = new Random();
         initializeHardcodedRecipes();
     }
 
     // inisialisasi data resep pizza (map D)
     private void initializeHardcodedRecipes() {
-
-        // Pizza Margherita
-        List<RecipeComponent> margherita = new ArrayList<>();
-        margherita.add(new RecipeComponent(
-                IngredientType.ADONAN, IngredientState.COOKED));
-        margherita.add(new RecipeComponent(
-                IngredientType.TOMAT, IngredientState.COOKED));
-        margherita.add(new RecipeComponent(
-                IngredientType.KEJU, IngredientState.COOKED));
-        recipes.add(new Recipe("Pizza Margherita", margherita));
-
-        // Pizza Sosis
-        List<RecipeComponent> sosis = new ArrayList<>();
-        sosis.add(new RecipeComponent(
-                IngredientType.ADONAN, IngredientState.COOKED));
-        sosis.add(new RecipeComponent(
-                IngredientType.TOMAT, IngredientState.COOKED));
-        sosis.add(new RecipeComponent(
-                IngredientType.KEJU, IngredientState.COOKED));
-        sosis.add(new RecipeComponent(
-                IngredientType.SOSIS, IngredientState.COOKED));
-        recipes.add(new Recipe("Pizza Sosis", sosis));
-
-        // Pizza Ayam
-        List<RecipeComponent> ayam = new ArrayList<>();
-        ayam.add(new RecipeComponent(
-                IngredientType.ADONAN, IngredientState.COOKED));
-        ayam.add(new RecipeComponent(
-                IngredientType.TOMAT, IngredientState.COOKED));
-        ayam.add(new RecipeComponent(
-                IngredientType.KEJU, IngredientState.COOKED));
-        ayam.add(new RecipeComponent(
-                IngredientType.AYAM, IngredientState.COOKED));
-        recipes.add(new Recipe("Pizza Ayam", ayam));
+        // Pizza Margherita: Adonan (Cooked) + Tomat (Cooked) + Keju (Cooked)
+        List<RecipeComponent> margheritaComponents = new ArrayList<>();
+        margheritaComponents.add(new RecipeComponent("Adonan", IngredientState.COOKED));
+        margheritaComponents.add(new RecipeComponent("Tomat", IngredientState.COOKED));
+        margheritaComponents.add(new RecipeComponent("Keju", IngredientState.COOKED));
+        Recipe margherita = new Recipe("Pizza Margherita", margheritaComponents);
+        recipes.add(margherita);
+        
+        // Pizza Sosis: Adonan (Cooked) + Tomat (Cooked) + Keju (Cooked) + Sosis (Cooked)
+        List<RecipeComponent> sosisComponents = new ArrayList<>();
+        sosisComponents.add(new RecipeComponent("Adonan", IngredientState.COOKED));
+        sosisComponents.add(new RecipeComponent("Tomat", IngredientState.COOKED));
+        sosisComponents.add(new RecipeComponent("Keju", IngredientState.COOKED));
+        sosisComponents.add(new RecipeComponent("Sosis", IngredientState.COOKED));
+        Recipe sosis = new Recipe("Pizza Sosis", sosisComponents);
+        recipes.add(sosis);
+        
+        // Pizza Ayam: Adonan (Cooked) + Tomat (Cooked) + Keju (Cooked) + Ayam (Cooked)
+        List<RecipeComponent> ayamComponents = new ArrayList<>();
+        ayamComponents.add(new RecipeComponent("Adonan", IngredientState.COOKED));
+        ayamComponents.add(new RecipeComponent("Tomat", IngredientState.COOKED));
+        ayamComponents.add(new RecipeComponent("Keju", IngredientState.COOKED));
+        ayamComponents.add(new RecipeComponent("Ayam", IngredientState.COOKED));
+        Recipe ayam = new Recipe("Pizza Ayam", ayamComponents);
+        recipes.add(ayam);
     }
-
-    // mengambil satu resep secara acak untuk order baru
+    
+    // mendapatkan resep secara random
     public Recipe getRandomRecipe() {
+        if (recipes.isEmpty()) {
+            throw new InvalidRecipeException("No recipes available");
+        }
         return recipes.get(random.nextInt(recipes.size()));
     }
-
-    // validasi dish terhadap resep tertentu
+    
+    // mendapatkan semua resep
+    public List<Recipe> getAllRecipes() {
+        return new ArrayList<>(recipes);
+    }
+    
+    // validasi apakah sebuah dish sesuai dengan resep
     public boolean validateDish(Dish dish, Recipe recipe) {
         return recipe.matches(dish);
     }

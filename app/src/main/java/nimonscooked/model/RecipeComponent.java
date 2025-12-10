@@ -10,16 +10,16 @@ Mendefinisikan ingredient dan state-nya
 */
 
 public class RecipeComponent {
-    private IngredientType ingredientType;
+    private String ingredientName;
     private IngredientState requiredState;
 
-    public RecipeComponent(IngredientType ingredientType, IngredientState requiredState) {
-        this.ingredientType = ingredientType;
+    public RecipeComponent(String ingredientName, IngredientState requiredState) {
+        this.ingredientName = ingredientName;
         this.requiredState = requiredState;
     }
 
-    public IngredientType getIngredientType() {
-        return ingredientType;
+    public String getIngredientName() {
+        return ingredientName;
     }
 
     public IngredientState getRequiredState() {
@@ -27,13 +27,10 @@ public class RecipeComponent {
     }
 
     // mengecek apakah ingredient ini sesuai requirement
-    public boolean matches(Ingredient ingredient) {
-        return ingredient.getType() == ingredientType 
-            && ingredient.getState() == requiredState;
-    }
-
-    @Override
-    public String toString() {
-        return ingredientType.name() + " (" + requiredState.name() + ")";
+    public boolean matches(Preparable ingredient) {
+        if (!ingredient.getIngredientType().equalsIgnoreCase(ingredientName)) {
+            return false;
+        }
+        return ingredient.getState() == requiredState;
     }
 }

@@ -9,7 +9,6 @@ Order memiliki resep, skor, dan countdown timer
 Timer berjalan di background thread
 */
 public class Order {
-
     private int orderPosition;       // nomor urut order
     private Recipe recipe;           // resep yang diminta
     private int reward;              // skor jika berhasil
@@ -32,112 +31,119 @@ public class Order {
         this.isCompleted = false;
         this.isExpired = false;
         this.isPaused = false;
+        this.timerThread = null;
+        this.onExpiredCallback = null;
     }
 
     /**
-     * Memulai countdown timer di background thread
-     * Timer akan tick setiap 1 detik
-     */
+    Memulai countdown timer di background thread
+    Timer akan tick setiap 1 detik
+    */
     public void startTimer(Runnable onExpiredCallback) {
         this.onExpiredCallback = onExpiredCallback;
-
+        
         timerThread = new Thread(() -> {
             try {
-                while (remainingTime > 0 && !isCompleted) {
-
-                    // jika game di-pause, timer ikut berhenti
-                    if (isPaused) {
+                // Countdown dari timeLimit sampai 0
+                while (remainingTime > 0 && !isCompleted && !Thread.currentThread().isInterrupted()) {
+                    // Skip countdown jika paused
+                    if (!isPaused) {
+                        Thread.sleep(1000); // Tick setiap 1 detik
+                        remainingTime--;
+                        
+                        // Update UI jika perlu (untuk smooth countdown display)
+                        Platform.runLater(() -> {
+                            // UI akan render remainingTime via getRemainingTime()
+                        });
+                    } else {
+                        // Jika paused, sleep sebentar lalu cek lagi
                         Thread.sleep(100);
-                        continue;
                     }
-
-                    Thread.sleep(1000); // tick 1 detik
-                    remainingTime--;
                 }
-
-                // waktu habis dan order belum selesai
+                
+                // Jika waktu habis (bukan karena completed)
                 if (remainingTime <= 0 && !isCompleted) {
                     isExpired = true;
-
+                    
+                    // Trigger callback untuk handle expired order
                     if (onExpiredCallback != null) {
-                        Platform.runLater(onExpiredCallback);
+                        Platform.runLater(() -> {
+                            onExpiredCallback.run();
+                        });
                     }
                 }
-
             } catch (InterruptedException e) {
-                // thread dihentikan secara normal (order selesai)
+                System.out.println("[ORDER] Timer thread interrupted for: " + recipe.getName());
                 Thread.currentThread().interrupt();
             }
         });
-
+        
         timerThread.setName("OrderTimer-" + orderPosition);
-        timerThread.setDaemon(true);
+        timerThread.setDaemon(true); // Daemon thread agar tidak block JVM shutdown
         timerThread.start();
     }
-
-    /**
-    Menghentikan timer (dipanggil saat order selesai)
-    */
+    
+    // Stop timer thread (dipanggil ketika order completed atau cancelled)
     public void stopTimer() {
         if (timerThread != null && timerThread.isAlive()) {
             timerThread.interrupt();
         }
     }
-
-    /**
-    Pause countdown timer
-    */
+    
+    // Pause timer countdown (dipanggil ketika game paused)
     public void pauseTimer() {
         this.isPaused = true;
     }
 
-    /**
-    Resume countdown timer
-    */
+    // Resume timer countdown (dipanggil ketika game resumed)
     public void resumeTimer() {
         this.isPaused = false;
     }
-
-    /**
-    Mengecek apakah dish cocok dengan resep order
-    */
+    
     public boolean matches(Dish dish) {
         return recipe.matches(dish);
     }
-
-    /**
-    Menandai order sebagai selesai
-    */
-    public synchronized boolean markCompleted() {
-        if (isCompleted || isExpired) {
-            return false;
-        }
-
-        isCompleted = true;
-        stopTimer();
-        return true;
+    
+    public void markCompleted() {
+        this.isCompleted = true;
+        stopTimer(); // Stop countdown ketika order selesai
     }
-
-    /**
-    Mengecek apakah order sudah kadaluarsa
-    */
+    
+    // Setiap order memiliki time limit
     public boolean isExpired() {
         return isExpired;
     }
 
-    /**
-    Mendapatkan sisa waktu order (detik)
-    */
+    // Diupdate secara real-time oleh timer thread
     public int getRemainingTime() {
         return Math.max(0, remainingTime);
     }
 
-    // getter
-    public int getOrderPosition() { return orderPosition; }
-    public Recipe getRecipe() { return recipe; }
-    public String getRecipeName() { return recipe.getName(); }
-    public int getReward() { return reward; }
-    public int getPenalty() { return penalty; }
-    public int getTimeLimit() { return timeLimit; }
-    public boolean isCompleted() { return isCompleted; }
+    public int getOrderPosition() { 
+        return orderPosition; 
+    }
+
+    public Recipe getRecipe() { 
+        return recipe; 
+    }
+
+    public String getRecipeName() { 
+        return recipe.getName(); 
+    }
+
+    public int getReward() { 
+        return reward; 
+    }
+
+    public int getPenalty() { 
+        return penalty; 
+    }
+
+    public int getTimeLimit() { 
+        return timeLimit; 
+    }
+
+    public boolean isCompleted() { 
+        return isCompleted; 
+    }
 }
