@@ -1,5 +1,5 @@
 package nimonscooked.controller.command;
 
-public class Command {
-    
+public interface Command {
+    void execute();
 }

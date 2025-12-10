@@ -1,5 +1,7 @@
 package nimonscooked.util;
 
+// Menyimpan semua konstanta game secara terpusat.
+
 public class GameConfig {
     private GameConfig() {
     }
@@ -15,7 +17,7 @@ public class GameConfig {
     public static final int MAX_ACTIVE_ORDERS = 3;
     public static final int STAGE_DURATION_SECONDS = 180;
     public static final int ORDER_TIME_LIMIT = 60;
-    
+    public static final int SCORE_PASS_THRESHOLD = 100;
     public static final int CUTTING_DURATION = 3000;
     public static final int COOKING_DURATION = 12000;
     public static final int BURN_DURATION = 24000;
