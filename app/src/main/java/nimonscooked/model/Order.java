@@ -2,7 +2,7 @@ package nimonscooked.model;
 
 import javafx.application.Platform;
 import nimonscooked.model.item.Dish;
-
+import nimonscooked.util.GameConfig;
 /**
 Class untuk order aktif di game
 Order memiliki resep, skor, dan countdown timer
