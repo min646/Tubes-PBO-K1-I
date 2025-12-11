@@ -163,15 +163,8 @@ public class SpriteManager {
         return sprites.get(name);
     }
 
-<<<<<<< Updated upstream
-    /* PERLUU IngredientState dan TileType
-    public Image getChefSprite(String chefId, Direction dir) {
-        String prefix = chefId.contains("2") ? "chef2" : "chef1";
-        return getSprite(prefix + "_" + dir.name().toLowerCase());
-=======
     public Image getScaledSprite(String name) {
         return scaledSprites.get(name);
->>>>>>> Stashed changes
     }
 
     public Image getIngredientSprite(String type, IngredientState state) {
@@ -202,9 +195,6 @@ public class SpriteManager {
         String key = "dish_" + pizzaType;
         return getScaledSprite(key);
     }
-<<<<<<< Updated upstream
-    */
-=======
 
     public Image getTileSprite(TileType type) {
         String key = type.name().toLowerCase();
@@ -217,5 +207,4 @@ public class SpriteManager {
     public double getScale() {
         return GameConfig.TILE_SCALE;
     }
->>>>>>> Stashed changes
 }

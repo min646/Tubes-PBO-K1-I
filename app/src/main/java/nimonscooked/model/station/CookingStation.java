@@ -1,24 +1,5 @@
 package nimonscooked.model.station;
 
-<<<<<<< Updated upstream
-import nimonscooked.model.item.Preparable;
-import nimonscooked.model.item.Item;
-import nimonscooked.model.item.Ingredient;
-import nimonscooked.model.item.IngredientState;
-import nimonscooked.model.item.Dish;
-import nimonscooked.model.item.Plate;
-import nimonscooked.model.item.KitchenUtensil;
-import nimonscooked.model.Chef;
-import nimonscooked.model.Map;
-import nimonscooked.model.Recipe;
-import nimonscooked.model.RecipeComponent;
-import nimonscooked.model.Position;
-import nimonscooked.model.ChefAction;
-import nimonscooked.exception.InvalidInteractionException;
-import nimonscooked.exception.GameException;
-import nimonscooked.util.GameConfig;
-=======
->>>>>>> Stashed changes
 import java.util.ArrayList;
 import java.util.List;
 
@@ -75,25 +56,10 @@ public class CookingStation extends Station {
         // Case 1: Chef taruh dish ke dalam oven - LANGSUNG START COOKING
         if (chef.hasItem() && oven.isEmpty()) {
             Item item = chef.getInventory();
-<<<<<<< Updated upstream
-            
-            if (item instanceof Dish) {
-                Dish dish = (Dish) item;
-                
-                System.out.println("[OVEN] Checking dish: " + dish.getComponentCount() + " components");
-                for (Preparable p : dish.getComponents()) {
-                    System.out.println("  - " + p.getIngredientType() + " (" + p.getState() + ")");
-                }
-                
-                if (oven.canAccept(dish)) {
-                    // Pass dish directly to oven
-                    oven.addIngredient(dish);
-=======
             if (item instanceof Plate) {
                 Plate plate = (Plate) item;
                 if (plate.hasDish() && oven.canAccept(plate)) {
                     oven.addIngredient(plate);
->>>>>>> Stashed changes
                     chef.setInventory(null);
                     startCooking(chef);
                     System.out.println("[COOKING] Auto-started cooking for " + chef.getId());
@@ -109,12 +75,6 @@ public class CookingStation extends Station {
             System.out.println("[OVEN] Checking pickup: isCooking=" + isCooking + 
                 ", cookingCompleted=" + cookingCompleted + ", isEmpty=" + oven.isEmpty());
             
-<<<<<<< Updated upstream
-            if (oven.isReady() && !isCooking) {
-                Dish cookedDish = oven.extractDish();
-                chef.pickUp(cookedDish);
-                System.out.println("[OVEN] Chef picked up cooked dish");
-=======
             if (!oven.isEmpty() && cookingCompleted) {
                 Plate plate = oven.extractPlate();
                 chef.pickUp(plate);
@@ -125,7 +85,6 @@ public class CookingStation extends Station {
                 cookingCompleted = false;
                 cookCompleteSoundPlayed = false;
                 
->>>>>>> Stashed changes
                 return;
             }
         }

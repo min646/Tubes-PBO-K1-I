@@ -1,11 +1,7 @@
 package nimonscooked.model;
 
 import nimonscooked.model.item.IngredientState;
-<<<<<<< Updated upstream
-import nimonscooked.model.item.IngredientType;
-=======
 import nimonscooked.model.item.Preparable;
->>>>>>> Stashed changes
 
 public class RecipeComponent {
     private String ingredientName;

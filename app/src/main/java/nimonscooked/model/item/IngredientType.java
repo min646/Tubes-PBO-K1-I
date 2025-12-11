@@ -5,13 +5,6 @@ Berbagai bahan yang ada di map D
 */
 
 public enum IngredientType {
-<<<<<<< Updated upstream
-    ADONAN,
-    TOMAT,
-    KEJU,
-    SOSIS,
-    AYAM
-=======
     ADONAN("Adonan", true, true),
     TOMAT("Tomat", true, true),
     KEJU("Keju", true, true),
@@ -39,5 +32,4 @@ public enum IngredientType {
     public boolean canBeCooked() {
         return canCook;
     }
->>>>>>> Stashed changes
 }

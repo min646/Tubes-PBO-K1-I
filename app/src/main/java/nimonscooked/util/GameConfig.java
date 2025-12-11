@@ -35,14 +35,9 @@ public class GameConfig {
     
     // FPS and movement
     public static final double TARGET_FPS = 60.0;
-<<<<<<< Updated upstream
-    public static final long MOVEMENT_COOLDOWN = 70; // Per input WASD (biar gak kecepetan jalannya)
-    
-=======
     public static final double FRAME_TIME = 1000.0 / TARGET_FPS;
     public static final long MOVEMENT_COOLDOWN = 90;
 
->>>>>>> Stashed changes
     // Mw bonus 
     public static final int DASH_DISTANCE = 3;
     public static final long DASH_COOLDOWN_MS = 2000;

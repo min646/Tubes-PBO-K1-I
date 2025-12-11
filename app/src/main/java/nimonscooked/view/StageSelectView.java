@@ -1,9 +1,5 @@
 package nimonscooked.view;
 
-<<<<<<< Updated upstream
-public class StageSelectView {
-    
-=======
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -260,5 +256,4 @@ public class StageSelectView {
     public Parent getRoot() {
         return root;
     }
->>>>>>> Stashed changes
 }

@@ -11,17 +11,10 @@ public abstract class KitchenUtensil extends Item {
     protected Set<Preparable> contents;  // ingredient yang ada di dalam
     protected int maxCapacity; 
 
-<<<<<<< Updated upstream
-    public KitchenUtensil(String name, int maxCapacity) {
-        super(name);
-        this.contents = new ArrayList<>();
-        this.maxCapacity = maxCapacity;
-=======
     public KitchenUtensil() {
         super();
         this.contents = new HashSet<>();
         this.maxCapacity = 1;
->>>>>>> Stashed changes
     }
 
     // mengecek apakah penuh

@@ -14,9 +14,6 @@ public class Plate extends KitchenUtensil {
     private Dish dishOnPlate;  // dish yang ada di piring (nullable)
 
     public Plate() {
-<<<<<<< Updated upstream
-        super("Plate", 1);
-=======
         this.isDirty = false;
         this.dishOnPlate = null;
         this.name = "Plate";
@@ -32,7 +29,6 @@ public class Plate extends KitchenUtensil {
     
     public void clean() {
         // Plate kotor ga bisa digunakan untuk plating
->>>>>>> Stashed changes
         this.isDirty = false;
         this.dishOnPlate = null;
         this.contents = new HashSet<>();

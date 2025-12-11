@@ -1,11 +1,5 @@
 package nimonscooked.model;
 
-<<<<<<< Updated upstream
-import nimonscooked.model.item.IngredientState;
-import nimonscooked.model.item.IngredientType;
-
-=======
->>>>>>> Stashed changes
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
