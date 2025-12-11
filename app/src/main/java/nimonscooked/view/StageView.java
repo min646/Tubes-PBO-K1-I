@@ -64,17 +64,23 @@ public class StageView implements Observer {
     public void initialize(Stage stage) {
         this.stageModel = stage;
         this.spriteManager = SpriteManager.getInstance();
-        this.tileSize = GameConfig.TILE_SIZE;
-        int canvasWidth = GameConfig.GRID_WIDTH * tileSize;
-        int canvasHeight = GameConfig.GRID_HEIGHT * tileSize;
+        this.tileSize = GameConfig.TILE_SIZE; // 64px
+        
+        // Create canvas
+        int canvasWidth = GameConfig.GRID_WIDTH * tileSize;   // 896px
+        int canvasHeight = GameConfig.GRID_HEIGHT * tileSize; // 640px
         
         gameCanvas = new Canvas(canvasWidth, canvasHeight);
         gc = gameCanvas.getGraphicsContext2D();
-        gc.setImageSmoothing(false);
+        gc.setImageSmoothing(false); // Pixel art mode
         
+        // Make canvas focusable for keyboard input
         gameCanvas.setFocusTraversable(true);
         
+        // Create UI panels
         setupUI();
+
+        // Initial paint and text so fonts apply before first update callback
         render();
         updateOrders(stage.getActiveOrders());
         updateScore(stage.getScore());
@@ -92,16 +98,25 @@ public class StageView implements Observer {
         wrapper = new StackPane();
         wrapper.getChildren().add(root);
         
+        // Center: Game canvas
         root.setCenter(gameCanvas);
         
+        // Right: Order panel with image background
         orderPanel = new VBox(10);
         orderPanel.setPadding(new Insets(10));
         orderPanel.setMinWidth(250);
         
+        // Apply panel image
+        imageManager.applyPanel(orderPanel, "order-panel.png", "#2c3e50");
+        
         root.setRight(orderPanel);
         
+        // Top: Score & Chef info with image background
         HBox topBar = new HBox(20);
         topBar.setPadding(new Insets(10));
+        
+        // Apply panel image to top bar
+        imageManager.applyPanel(topBar, "top-bar.png", "#34495e");
         
         scorePanel = new HBox();
         chefPanel = new HBox();
@@ -292,10 +307,18 @@ public class StageView implements Observer {
         drawItemAtPosition(item, screenX, screenY, 0.9, 0.5, 0.2); // 2/3 from top, 75% size
     }
     
+    /**
+     * Draw item on station at 2/3 from top
+     */
     private void drawItemOnStation(Item item, int screenX, int screenY) {
         drawItemAtPosition(item, screenX, screenY, 0.9, 0.5, 0.2); // 2/3 from top, 75% size
     }
     
+    /**
+     * Generic method to draw item at specific position
+     * @param normalizedX 0.0 (left) to 1.0 (right)
+     * @param normalizedY 0.0 (top) to 1.0 (bottom)
+     */
     private void drawItemAtPosition(Item item, int screenX, int screenY, double itemScale, double normalizedX, double normalizedY) {
         if (item instanceof Ingredient) {
             Ingredient ing = (Ingredient) item;
@@ -311,7 +334,8 @@ public class StageView implements Observer {
             }
         } else if (item instanceof Plate) {
             Plate plate = (Plate) item;
-
+            
+            // Draw plate (clean or dirty)
             String key = plate.isDirty() ? "plate_dirty" : "plate_clean";
             Image plateSprite = spriteManager.getScaledSprite(key);
             if (plateSprite != null) {
@@ -321,12 +345,12 @@ public class StageView implements Observer {
                 gc.drawImage(plateSprite, screenX + offsetX, screenY + offsetY, itemSize, itemSize);
             }
             
-
+            // Draw dish/pizza on top of plate if exists
             if (plate.hasDish()) {
                 Dish dish = plate.getDish();
                 
                 if (dish.isComplete()) {
-
+                    // Draw pizza sprite on top of plate
                     Image dishSprite = spriteManager.getDishSprite(dish);
                     if (dishSprite != null) {
                         int itemSize = (int)(tileSize * itemScale);
@@ -336,13 +360,17 @@ public class StageView implements Observer {
                         gc.drawImage(dishSprite, screenX + offsetX, screenY + offsetY - 5, itemSize, itemSize);
                     }
                 } else {
+                    // Draw stacked ingredients on plate
                     int itemSize = (int)(tileSize * itemScale);
                     int offsetY = (int)((tileSize - itemSize) * normalizedY);
+                    // Pass base coordinates only - drawStackedIngredients calculates its own offsets
                     drawStackedIngredients(dish, screenX, screenY + offsetY - 5);
                 }
             }
         } else if (item instanceof Dish) {
             Dish dish = (Dish) item;
+            
+            // If complete (cooked), show pizza sprite
             if (dish.isComplete()) {
                 Image sprite = spriteManager.getDishSprite(dish);
                 if (sprite != null) {
@@ -352,6 +380,7 @@ public class StageView implements Observer {
                     gc.drawImage(sprite, screenX + offsetX, screenY + offsetY, itemSize, itemSize);
                 }
             } else {
+                // Not cooked yet - stack ingredient sprites
                 drawStackedIngredients(dish, screenX, screenY);
             }
         } else if (item instanceof KitchenUtensil) {
@@ -365,7 +394,10 @@ public class StageView implements Observer {
             }
         }
     }
-
+    
+    /**
+     * Draw small ingredient preview on IngredientStorage
+     */
     private void drawIngredientStoragePreview(IngredientStorage storage, int screenX, int screenY) {
         Ingredient preview = storage.createIngredient();
         Image sprite = spriteManager.getIngredientSprite(
@@ -374,23 +406,30 @@ public class StageView implements Observer {
         );
         
         if (sprite != null) {
-            int smallSize = (int)(tileSize * 0.4); // 30% of tile
-            int offsetX = 6; // Small margin from left
-            int offsetY = 6; // Small margin from top
+            // Small sprite at top-left corner
+            int smallSize = (int)(tileSize * 0.3); // 30% of tile
+            int offsetX = 5; // Small margin from left
+            int offsetY = 5; // Small margin from top
             gc.drawImage(sprite, screenX + offsetX, screenY + offsetY, smallSize, smallSize);
         }
     }
     
+    /**
+     * Draw plate stack on PlateStorage (both clean and dirty plates)
+     * Stack grows UPWARD: clean plates at bottom, dirty plates on top
+     */
     private void drawPlateStorageInfo(PlateStorage storage, int screenX, int screenY) {
         int cleanCount = storage.getCleanPlateCount();
         int dirtyCount = storage.getDirtyPlateCount();
         
-        int plateSize = (int)(tileSize * 0.9);
-        int stackOffset = 3;
-        int baseOffsetX = (tileSize - plateSize) / 2;
+        int plateSize = (int)(tileSize * 0.9); // Sama dengan item scale di station lain
+        int stackOffset = 3; // Offset for each plate (negative = upward)
+        int baseOffsetX = (tileSize - plateSize) / 2; // Center horizontally
         
+        // Base position: middle of tile
         int baseY = screenY + (tileSize - plateSize) / 2;
         
+        // Draw clean plates stack (bottom) - stack UPWARD
         if (cleanCount > 0) {
             Image cleanSprite = spriteManager.getScaledSprite("plate_clean");
             if (cleanSprite != null) {
@@ -404,14 +443,16 @@ public class StageView implements Observer {
             }
         }
         
+        // Draw dirty plates stack (on top of clean plates)
         if (dirtyCount > 0) {
             Image dirtySprite = spriteManager.getScaledSprite("plate_dirty");
             if (dirtySprite != null) {
                 int platesToShow = Math.min(dirtyCount, 5);
+                // Start above clean plates and stack further up
                 int dirtyBaseY = baseY - (Math.min(cleanCount, 5) * stackOffset);
                 for (int i = 0; i < platesToShow; i++) {
                     int offsetX = screenX + baseOffsetX;
-                    int offsetY = dirtyBaseY - (i * stackOffset);
+                    int offsetY = dirtyBaseY - (i * stackOffset); // Negative = upward
                     gc.drawImage(dirtySprite, offsetX, offsetY, plateSize, plateSize);
                 }
             }
@@ -423,21 +464,25 @@ public class StageView implements Observer {
         
         if (cleanCount == 0) return;
         
-        int plateSize = (int)(tileSize * 0.9);
-        int stackOffset = 3;
-        int baseOffsetX = (tileSize - plateSize) / 2;
+        int plateSize = (int)(tileSize * 0.9); // Sama dengan item scale di station lain
+        int stackOffset = 3; // Offset for each plate (negative = upward)
+        int baseOffsetX = (tileSize - plateSize) / 2; // Center horizontally
         
+        // Base position: middle of tile
         int baseY = screenY + (tileSize - plateSize) / 2;
         
+        // Draw clean plates stack UPWARD
         Image cleanSprite = spriteManager.getScaledSprite("plate_clean");
         if (cleanSprite != null) {
             int platesToShow = Math.min(cleanCount, 5);
+            // Draw from bottom up: first plate (i=0) at base, others stack above
             for (int i = 0; i < platesToShow; i++) {
                 int offsetX = screenX + baseOffsetX;
-                int offsetY = baseY - (i * stackOffset);
+                int offsetY = baseY - (i * stackOffset); // Negative = upward
                 gc.drawImage(cleanSprite, offsetX, offsetY, plateSize, plateSize);
             }
             
+            // Draw count text if more than 5
             if (cleanCount > 5) {
                 gc.setFill(Color.WHITE);
                 gc.setFont(FontManager.getInstance().getFont(12));
@@ -450,6 +495,7 @@ public class StageView implements Observer {
         List<Preparable> components = dish.getComponents();
         if (components.isEmpty()) return;
         
+        // Sort ingredients by specific order: adonan, tomat, ayam, sosis, keju
         List<Preparable> sortedComponents = new ArrayList<>(components);
         sortedComponents.sort((a, b) -> {
             int orderA = getIngredientOrder(a.getIngredientType());
@@ -458,10 +504,12 @@ public class StageView implements Observer {
         });
         
         int itemSize = (int)(tileSize * 0.75);
+        // screenX is already at tile position, calculate center offset relative to tile width
         int centerOffsetX = (tileSize - itemSize) / 2;
         int centerOffsetY = (tileSize - itemSize) / 2;
         
-        int stackOffset = 7;
+        // Stack ingredients with slight offset for visibility (vertical only, no horizontal drift)
+        int stackOffset = 3; // pixels offset for each layer (vertical only)
         
         for (int i = 0; i < sortedComponents.size(); i++) {
             Preparable component = sortedComponents.get(i);
@@ -471,8 +519,9 @@ public class StageView implements Observer {
             );
             
             if (sprite != null) {
-                int offsetX = centerOffsetX;
-                int offsetY = centerOffsetY - (i * stackOffset);
+                // ONLY offset vertically - no horizontal drift!
+                int offsetX = centerOffsetX;  // FIXED: Always center, no change with i
+                int offsetY = centerOffsetY - (i * stackOffset);  // Only Y changes (upward)
                 gc.drawImage(sprite, screenX + offsetX, screenY + offsetY, itemSize, itemSize);
             }
         }
@@ -486,14 +535,14 @@ public class StageView implements Observer {
             case "ayam": return 3;
             case "sosis": return 4;
             case "keju": return 5; // Top
-            default: return 99;
+            default: return 99; // Unknown ingredients at top
         }
     }
     
     private void drawProgressBar(int x, int y, int progress, Color color) {
         int barWidth = tileSize;
         int barHeight = 8;
-        int barY = y;
+        int barY = y; // y already adjusted by caller
         
         // Background
         gc.setFill(Color.rgb(50, 50, 50, 0.8));
@@ -509,6 +558,7 @@ public class StageView implements Observer {
         gc.setLineWidth(1);
         gc.strokeRect(x, barY, barWidth, barHeight);
     }
+    // Percentage text removed per latest UI simplification request.
     
     public void updateOrders(List<Order> orders) {
         orderPanel.getChildren().clear();
@@ -758,3 +808,7 @@ public class StageView implements Observer {
         wrapper.getChildren().add(gameOverOverlay);
     }
 }
+
+
+
+

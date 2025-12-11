@@ -27,6 +27,7 @@ public class MenuController {
         menuView = new MenuView();
         menuView.initialize();
         
+        // Bind button events
         menuView.setOnStartGame(e -> showStageSelect());
         menuView.setOnHowToPlay(e -> showHowToPlay());
         menuView.setOnExit(e -> handleExit());
@@ -60,3 +61,7 @@ public class MenuController {
         Platform.exit();
     }
 }
+
+
+
+

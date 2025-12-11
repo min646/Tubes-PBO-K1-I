@@ -1,6 +1,7 @@
 // IngredientStorage.java
 package nimonscooked.model.station;
 
+import nimonscooked.exception.InvalidInteractionException;
 import nimonscooked.model.Chef;
 import nimonscooked.model.Position;
 import nimonscooked.model.item.Dish;
@@ -11,24 +12,32 @@ import nimonscooked.model.item.Plate;
 
 public class IngredientStorage extends Station {
     private IngredientType ingredientType;
+    private int quantity;
+    private int maxQuantity;
+    private boolean isInfinite;
     
     public IngredientStorage(Position pos, IngredientType type) {
         super(pos);
         this.stationType = "INGREDIENT_STORAGE";
         this.ingredientType = type;
+        this.maxQuantity = 5; // Default stock 5 ingredient
+        this.quantity = maxQuantity;
+        this.isInfinite = false; // Enable limit untuk spek
     }
     
     @Override
     public void interact(Chef chef) {
-        // Ref Spek: "Jika di Ingredient Storage terdapat item di atasnya,
-        // yang diambil terlebih dahulu adalah item di atasnya sebelum dapat
-        // mengambil ingredient yang ada di dalam storage"
+        // Per SPEK: "Ingredient Storage (I): Menyediakan stok bahan mentah
+        // dari satu jenis ingredient. Jumlah stok bahan mentah tak terbatas.
+        // Station ini juga dapat digunakan untuk menaruh bahan atau merakit
+        // hidangan seperti Assembly Station"
         
-        // Case 1: Assembly function (plate + ingredient)
+        // PRIORITY 1: SWAP - Chef holds item AND Station has item -> Swap them
         if (chef.hasItem() && heldItem != null) {
             Item chefItem = chef.getInventory();
             Item stationItem = heldItem;
             
+            // Only swap if not doing assembly
             if (!(chefItem instanceof Plate) && !(stationItem instanceof Ingredient)) {
                 chef.setInventory(stationItem);
                 heldItem = chefItem;
@@ -37,18 +46,19 @@ public class IngredientStorage extends Station {
                 return;
             }
             
+            // Otherwise do assembly
             handleAssembly(chef);
             return;
         }
         
-        // Case 2: Ada item di atas storage - ambil dulu
+        // PRIORITY 2: Pick up item from station
         if (heldItem != null && !chef.hasItem()) {
             chef.pickUp(heldItem);
             heldItem = null;
             return;
         }
         
-        // Case 3: Chef taruh item di atas storage
+        // PRIORITY 3: Place item on station
         if (chef.hasItem() && heldItem == null) {
             Item item = chef.getInventory();
             
@@ -60,7 +70,7 @@ public class IngredientStorage extends Station {
             }
         }
         
-        // Case 4: Ambil ingredient dari storage (jika tangan kosong dan tidak ada item di atas)
+        // PRIORITY 4: Get fresh ingredient from storage (jika tangan kosong dan tidak ada item di atas)
         if (!chef.hasItem() && heldItem == null) {
             Ingredient ingredient = createIngredient();
             chef.pickUp(ingredient);
@@ -149,3 +159,9 @@ public class IngredientStorage extends Station {
         return ingredientType.getDisplayName();
     }
 }
+
+
+
+
+
+

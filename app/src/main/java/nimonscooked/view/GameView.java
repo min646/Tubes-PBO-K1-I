@@ -1,9 +1,5 @@
 package nimonscooked.view;
 
-<<<<<<< Updated upstream
-public class GameView {
-    
-=======
 import javafx.application.Platform;
 import javafx.scene.Scene;
 import javafx.scene.layout.StackPane;
@@ -67,7 +63,6 @@ public class GameView {
     public StageView getStageView() {
         return stageView;
     }
->>>>>>> Stashed changes
 }
 
 

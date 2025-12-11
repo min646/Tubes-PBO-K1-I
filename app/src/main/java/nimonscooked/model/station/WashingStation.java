@@ -129,6 +129,10 @@ public class WashingStation extends Station {
         washingThread.start();
     }
     
+    public void updateProgress(double deltaTime) {
+        // Tidak perlu lagi - progress dihandle oleh thread
+    }
+    
     public void completeWashing() {
         Plate plate = dirtyQueue.poll();
         if (plate != null) {

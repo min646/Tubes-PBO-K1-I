@@ -1,20 +1,22 @@
 package nimonscooked.model.item;
 
-import nimonscooked.model.Recipe;
 
 import java.util.ArrayList;
 import java.util.List;
 
-/**
-Class untuk hidangan (hasil plating)
-Dish merupakan kumpulan ingredient yang sudah disatukan di piring
-*/
+import nimonscooked.model.Recipe;
 
-public class Dish extends Item implements Preparable{
-    private List<Preparable> components;  // ingredient yang ada di dish
-    private boolean isComplete;           // apakah dish sudah lengkap
-    private Recipe targetRecipe;          // resep target dish (nullable) 
-
+public class Dish extends Item implements Preparable {
+    private List<Preparable> components;
+    private boolean isComplete;
+    private Recipe targetRecipe;
+    
+    // ATURAN VALIDASI PIZZA:
+    // 1. Semua bahan HARUS minimum CHOPPED sebelum memasak (tidak boleh RAW)
+    // 2. Setelah memasak, semua bahan HARUS dalam state COOKED
+    // 3. Hanya bahan yang sudah COOKED yang bisa jadi valid pizza
+    // Jika ada bahan RAW saat cooking, dish otomatis jadi "Unknown" / Burnt
+    
     public Dish() {
         this.components = new ArrayList<>();
         this.isComplete = false;
@@ -23,6 +25,7 @@ public class Dish extends Item implements Preparable{
     }
     
     public boolean addComponent(Preparable ingredient) {
+        // Prevent duplicate ingredient types
         for (Preparable existing : components) {
             if (existing.getIngredientType().equals(ingredient.getIngredientType())) {
                 System.out.println("[DISH] Cannot add duplicate ingredient: " + 
@@ -153,47 +156,48 @@ public class Dish extends Item implements Preparable{
         copy.targetRecipe = this.targetRecipe;
         return copy;
     }
-
+    
+    // Implement Preparable interface methods
     @Override
     public boolean canBeChopped() {
-        return false; // Dishtidak bisa dicincang
+        return false; // Dish cannot be chopped
     }
     
     @Override
     public boolean canBeCooked() {
-        return !isComplete; // Dish bisa dimasak jika belum lengkap
+        return !isComplete; // Dish can be cooked if not complete
     }
     
     @Override
     public boolean canBePlacedOnPlate() {
-        return false; // Dish sudah di piring
+        return false; // Dish is already on a plate
     }
     
     @Override
     public void chop() {
-        // Dish tidak bisa dicincang
+        // Dish cannot be chopped
     }
     
     @Override
     public void cook() {
-        // Cooking logic dihandle di luar Dish
+        // Cooking logic handled by CookingStation
     }
     
     @Override
     public void burn() {
-        // burn semua ingredient di dalam dish
+        // Per SPEK: Burn all ingredients in dish
         for (Preparable ingredient : components) {
             if (ingredient instanceof Ingredient) {
                 ingredient.burn();
             }
         }
-        // Menandai dish sebagai burned
+        // Mark dish as unknown instance when burned
         this.name = "Unknown Instance";
     }
     
     @Override
     public IngredientState getState() {
-        // Jika ada ingredient yang BURNED, dish juga BURNED
+        // If any component burned, treat dish as burned
         for (Preparable p : components) {
             if (p.getState() == IngredientState.BURNED) {
                 return IngredientState.BURNED;
@@ -204,8 +208,8 @@ public class Dish extends Item implements Preparable{
     
     @Override
     public void setState(IngredientState state) {
-        // Dish state diatur oleh isComplete flag, tidak bisa di-set langsung
-        // Tetapi kita set state semua component sesuai state dish
+        // Dish state managed by isComplete flag, not directly settable
+        // But we need to implement interface - update all components instead
         for (Preparable component : components) {
             component.setState(state);
         }
@@ -218,18 +222,18 @@ public class Dish extends Item implements Preparable{
     
     @Override
     public String getDisplayInfo() {
-        // Burned dishes selalu ditampilkan sebagai Unknown Instance
+        // Burned dishes always show unknown instance
         for (Preparable p : components) {
             if (p.getState() == IngredientState.BURNED) {
                 return "Unknown Instance (Burned)";
             }
         }
-        // Jika dish memiliki nama spesifik dari resep, tampilkan nama tersebut
+        // If dish has a name (recipe assigned), show it (unless burned)
         if (name != null && !name.equals("Dish")) {
             return name;
         }
         
-        // Menampilkan ringkasan ingredient di dalam dish
+        // Otherwise show ingredients list
         StringBuilder sb = new StringBuilder("Dish (");
         sb.append(components.size()).append(" ingredients): ");
         
@@ -246,3 +250,7 @@ public class Dish extends Item implements Preparable{
         return sb.toString();
     }
 }
+
+
+
+

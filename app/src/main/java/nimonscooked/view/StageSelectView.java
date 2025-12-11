@@ -1,9 +1,5 @@
 package nimonscooked.view;
 
-<<<<<<< Updated upstream
-public class StageSelectView {
-    
-=======
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -19,6 +15,10 @@ import java.util.function.Consumer;
 import nimonscooked.model.StageResult;
 import nimonscooked.model.StageStatus;
 
+/**
+ * Stage Selection View - Full Image-Based UI
+ * Uses ImageManager for backgrounds, frames, and buttons
+ */
 public class StageSelectView {
     private BorderPane root;
     private Consumer<String> onStageSelect;
@@ -27,21 +27,7 @@ public class StageSelectView {
     private final FontManager fontManager = FontManager.getInstance();
     private final ImageManager imageManager = ImageManager.getInstance();
     
-    private static class StageConfig {
-        String name;
-        String mapType;
-        int targetScore;
-        int timeLimit;
-        String description;
-        
-        StageConfig(String name, String mapType, int targetScore, int timeLimit, String description) {
-            this.name = name;
-            this.targetScore = targetScore;
-            this.timeLimit = timeLimit;
-            this.description = description;
-        }
-    }
-
+    // Stage configurations
     private static final StageConfig[] STAGES = {
         new StageConfig("Easy", "D", 100, 180, "Easy target score"),
         new StageConfig("Normal", "D", 150, 180, "Increased target score"),
@@ -53,7 +39,7 @@ public class StageSelectView {
         root = new BorderPane();
         root.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
         
-        // background
+        // Apply background image
         imageManager.applyBackground(root, "stage-select-bg.png", "#2c3e50");
         
         // Title
@@ -68,7 +54,7 @@ public class StageSelectView {
         topBar.getChildren().add(title);
         root.setTop(topBar);
         
-        // Stage selection
+        // Stage selection grid
         GridPane stageGrid = new GridPane();
         stageGrid.setHgap(30);
         stageGrid.setVgap(30);
@@ -85,7 +71,7 @@ public class StageSelectView {
         scrollPane.setStyle("-fx-background: transparent; -fx-background-color: transparent;");
         root.setCenter(scrollPane);
         
-        // Back
+        // Back button
         HBox bottomBar = new HBox();
         bottomBar.setAlignment(Pos.CENTER);
         bottomBar.setPadding(new Insets(20));
@@ -94,7 +80,7 @@ public class StageSelectView {
         backButton.setFont(fontManager.getFont(20));
         backButton.setPrefSize(200, 50);
         
-        // Button images
+        // Apply button images
         imageManager.applyButtonImages(backButton, "button-back-normal.png", "button-back-hover.png");
         backButton.setStyle(backButton.getStyle() + "-fx-text-fill: white;");
         
@@ -115,12 +101,16 @@ public class StageSelectView {
         card.setMinWidth(280);
         card.setMaxWidth(280);
         
+        // Apply frame image to card (fallback to styled border)
+        imageManager.applyFrame(card, "stage-card-frame.png", 
+            "-fx-background-color: #334c72ff; -fx-background-radius: 10; -fx-border-color: #7f8c8d; -fx-border-radius: 10; -fx-border-width: 2;");
+        
         // Stage name
         Label stageName = new Label(config.name);
         stageName.setFont(fontManager.getFont(24));
         stageName.setStyle("-fx-text-fill: #ffffffff;");
         
-        // Status
+        // Status badge
         StageStatus status = getStageStatus(config.mapType);
         Label statusLabel = new Label(status.getDisplayName());
         statusLabel.setFont(fontManager.getFont(16));
@@ -133,7 +123,7 @@ public class StageSelectView {
         };
         statusLabel.setStyle("-fx-text-fill: " + statusColor + "; -fx-font-weight: bold;");
         
-        // Map preview
+        // Map preview (mini grid)
         GridPane mapPreview = createMapPreview(config.mapType);
         
         // Stage info
@@ -204,6 +194,7 @@ public class StageSelectView {
     }
     
     private boolean isWall(int x, int y) {
+        // Based on createHardcodedMap walls
         int[][] walls = {
             {0,0},{12,0},{13,0},
             {0,1},{12,1},{13,1},
@@ -223,6 +214,7 @@ public class StageSelectView {
     }
     
     private boolean isStation(int x, int y) {
+        // Check if position has a station (simplified)
         int[][] stations = {
             {1,0},{2,0},{3,0},{4,0},{5,0},{6,0},{7,0},{8,0},{9,0},{10,0},{11,0},
             {6,2},{12,2},{12,3},
@@ -241,6 +233,7 @@ public class StageSelectView {
         
         for (StageResult result : history) {
             if (result.getMapType().equals(mapType)) {
+                // Return the most recent status for this map
                 if (result.getStatus() == StageStatus.SUCCESS) {
                     return StageStatus.SUCCESS;
                 }
@@ -260,5 +253,26 @@ public class StageSelectView {
     public Parent getRoot() {
         return root;
     }
->>>>>>> Stashed changes
+    
+    // Inner class for stage configuration
+    private static class StageConfig {
+        String name;
+        String mapType;
+        int targetScore;
+        int timeLimit;
+        String description;
+        
+        StageConfig(String name, String mapType, int targetScore, int timeLimit, String description) {
+            this.name = name;
+            this.mapType = mapType;
+            this.targetScore = targetScore;
+            this.timeLimit = timeLimit;
+            this.description = description;
+        }
+    }
 }
+
+
+
+
+

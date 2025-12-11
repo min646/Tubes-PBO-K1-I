@@ -3,6 +3,7 @@ package nimonscooked.view;
 import javafx.scene.image.Image;
 import javafx.scene.layout.*;
 import javafx.scene.control.Button;
+import javafx.geometry.Insets;
 
 import java.io.InputStream;
 import java.util.HashMap;
@@ -20,6 +21,8 @@ public class ImageManager {
     private static final String UI_PATH = "/ui/";
     private static final String BACKGROUNDS_PATH = UI_PATH + "backgrounds/";
     private static final String BUTTONS_PATH = UI_PATH + "buttons/";
+    private static final String FRAMES_PATH = UI_PATH + "frames/";
+    private static final String PANELS_PATH = UI_PATH + "panels/";
     
     private ImageManager() {
         imageCache = new HashMap<>();
@@ -184,6 +187,62 @@ public class ImageManager {
         button.setStyle("-fx-cursor: hand; -fx-border-width: 0; -fx-background-insets: 0;");
     }
     
+    /**
+     * Apply frame/border image to a Region
+     */
+    public void applyFrame(Region region, String frameName, String fallbackBorder) {
+        String path = FRAMES_PATH + frameName;
+        Image image = loadImage(path);
+        
+        if (image != null) {
+            BackgroundImage bgImage = new BackgroundImage(
+                image,
+                BackgroundRepeat.NO_REPEAT,
+                BackgroundRepeat.NO_REPEAT,
+                BackgroundPosition.CENTER,
+                new BackgroundSize(
+                    BackgroundSize.AUTO,
+                    BackgroundSize.AUTO,
+                    false,
+                    false,
+                    true,
+                    false
+                )
+            );
+            region.setBackground(new Background(bgImage));
+        } else {
+            // Fallback to CSS border
+            region.setStyle(fallbackBorder);
+        }
+    }
+    
+    /**
+     * Apply panel background image (for HUD elements like score panel, order panel)
+     */
+    public void applyPanel(Region region, String panelName, String fallbackColor) {
+        String path = PANELS_PATH + panelName;
+        Image image = loadImage(path);
+        
+        if (image != null) {
+            BackgroundImage bgImage = new BackgroundImage(
+                image,
+                BackgroundRepeat.NO_REPEAT,
+                BackgroundRepeat.NO_REPEAT,
+                BackgroundPosition.CENTER,
+                new BackgroundSize(
+                    BackgroundSize.AUTO,
+                    BackgroundSize.AUTO,
+                    false,
+                    false,
+                    false,
+                    true  // Contain
+                )
+            );
+            region.setBackground(new Background(bgImage));
+        } else {
+            region.setStyle("-fx-background-color: " + fallbackColor + ";");
+        }
+    }
     
     /**
      * Clear image cache

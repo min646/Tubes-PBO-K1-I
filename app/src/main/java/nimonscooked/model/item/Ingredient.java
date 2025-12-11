@@ -1,20 +1,18 @@
+// Ingredient.java
 package nimonscooked.model.item;
 
-/**
-Class untuk bahan masakan
-Implements Preparable karena bisa diproses (potong/masak)
-*/
+import nimonscooked.exception.InvalidInteractionException;
 
 public class Ingredient extends Item implements Preparable {
     private IngredientType type;
     private IngredientState state;
-
+    
     public Ingredient(IngredientType type) {
         this.type = type;
         this.state = IngredientState.RAW;
         this.name = type.getDisplayName();
     }
-
+    
     @Override
     public boolean canBeChopped() {
         // Ref Spek Map D: "Adonan, Tomat, Keju, Sosis, Ayam (perlu dipotong)"
@@ -57,8 +55,9 @@ public class Ingredient extends Item implements Preparable {
     
     @Override
     public void burn() {
-        // Bahan yang telah dimasak > 24 detik otomatis BURNED
+        // Per SPEK: Bahan yang telah dimasak > 24 detik otomatis BURNED
         state = IngredientState.BURNED;
+        // Rename to unknown instance for burned visuals
         this.name = "Unknown Instance";
     }
     
@@ -91,3 +90,9 @@ public class Ingredient extends Item implements Preparable {
         return name + " (" + state.getDisplayName() + ")";
     }
 }
+
+
+
+
+
+

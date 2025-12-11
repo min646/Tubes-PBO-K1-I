@@ -1,15 +1,16 @@
 package nimonscooked.model.item;
 
-/**
-State dari ingredient mulai dari kondisi mentah hingga gosong
-*/
 
+/**
+ * Enum representing ingredient processing states
+ * Ref Spek: "Setiap ingredient harus berada dalam salah satu state"
+ */
 public enum IngredientState {
-    RAW("Raw"),           // masih mentah
-    CHOPPED("Chopped"),   // sudah dipotong
-    COOKING("Cooking"),   // sedang proses dimasak
-    COOKED("Cooked"),     // sudah selesai dimasak (mateng)
-    BURNED("Burned");     // gosong
+    RAW("Raw"),           // Mentah
+    CHOPPED("Chopped"),   // Sudah dipotong
+    COOKING("Cooking"),   // Sedang dimasak
+    COOKED("Cooked"),     // Sudah dimasak
+    BURNED("Burned");     // Hangus
     
     private final String displayName;
     
@@ -26,3 +27,7 @@ public enum IngredientState {
         return displayName;
     }
 }
+
+
+
+

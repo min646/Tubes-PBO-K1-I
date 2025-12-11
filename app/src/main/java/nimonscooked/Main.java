@@ -1,40 +1,38 @@
 package nimonscooked;
 
 import javafx.application.Application;
-import javafx.application.Platform;
 import javafx.stage.Stage;
 import nimonscooked.controller.GameController;
 import nimonscooked.view.SpriteManager;
 
-public class Main extends Application{
+public class Main extends Application {
     @Override
-    public void start(Stage primaryStage) {
-        try {
-            SpriteManager.getInstance().loadSprites();
-
-            GameController controller = new GameController();
-            controller.initialize(primaryStage);
-
-            // window
-            primaryStage.setTitle("Nimonscooked - Pizza Kitchen");
-            primaryStage.setResizable(false);
-            
-            // CLOSE
-            primaryStage.setOnCloseRequest(event -> {
-                System.out.println("Menutup aplikasi...");
-                Platform.exit();
-                System.exit(0);
-            });
-            
-            primaryStage.show();
-
-        } catch (Exception e) {
-            System.err.println("Gagal memulai aplikasi: ");
-            e.printStackTrace();
-        }
+    public void start(Stage primaryStage) throws Exception {
+        // Load sprites PERTAMA
+        SpriteManager.getInstance().loadSprites();
+        
+        // Initialize game controller
+        GameController gameController = new GameController();
+        gameController.initialize(primaryStage);
+        
+        primaryStage.setTitle("Nimonscooked - Pizza Kitchen");
+        primaryStage.setResizable(false);
+        
+        // Handle window close to stop all threads properly
+        primaryStage.setOnCloseRequest(event -> {
+            System.out.println("[EXIT] Application closing...");
+            javafx.application.Platform.exit();
+            System.exit(0);
+        });
+        
+        primaryStage.show();
     }
-
+    
     public static void main(String[] args) {
         launch(args);
     }
 }
+
+
+
+

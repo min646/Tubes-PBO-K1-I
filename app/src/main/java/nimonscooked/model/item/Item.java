@@ -1,28 +1,34 @@
 package nimonscooked.model.item;
 
+
 /**
-Abstract class untuk semua item yang bisa dipegang chef
-*/
-
+ * Abstract base class for all items in the game
+ * Ref Spek: "Item merupakan objek-objek fisik yang dapat diambil,
+ * dipindahkan, dan digunakan oleh chef"
+ */
 public abstract class Item {
-    protected String name;  // nama item, misal "TOMAT"
-
+    protected String name;
+    
     public Item() {
         this.name = "Item";
     }
-
+    
     public Item(String name) {
         this.name = name;
     }
-
+    
     public String getName() {
         return name;
     }
     
-    // clone item untuk duplikasi
+    /**
+     * Clone this item (for duplication)
+     */
     public abstract Item clone();
     
-    // mendapatkan informasi display untuk UI
+    /**
+     * Get display information for UI
+     */
     public abstract String getDisplayInfo();
     
     @Override
@@ -30,3 +36,7 @@ public abstract class Item {
         return getDisplayInfo();
     }
 }
+
+
+
+

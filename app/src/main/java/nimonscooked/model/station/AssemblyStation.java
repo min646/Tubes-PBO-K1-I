@@ -17,14 +17,16 @@ public class AssemblyStation extends Station {
     
     @Override
     public void interact(Chef chef) {
-        // Assembly Station (A): Menyediakan permukaan kosong
+        // Ref Spek: "Assembly Station (A): Menyediakan permukaan kosong
         // untuk menaruh dan merakit bahan atau hidangan"
         
+        // Case 1: Assembly first (ingredient in hand + plate at station)
         if (chef.hasItem() && heldItem != null) {
             assemble(chef, this);
             return;
         }
-
+        
+        // Case 2: Taruh ingredient/dish/plate pertama
         if (chef.hasItem() && heldItem == null) {
             Item item = chef.getInventory();
             
@@ -62,7 +64,7 @@ public class AssemblyStation extends Station {
             return;
         }
         
-        // ========== Per SPEK - Assembly (Plating) Action - 3 KONDISI ==========
+        // ========== Assembly via Plate only ==========
         
         // KONDISI 1: "Piring bersih di tangan dan ingredient berada di [A], [C], atau [I] 
         // tanpa kitchen utensils, plating dilakukan dan diletakkan di [A], [C], atau [I]"
@@ -71,6 +73,7 @@ public class AssemblyStation extends Station {
             Ingredient ing = (Ingredient) stationItem;
             
             if (plate.canPlate()) {
+                // Create new dish with ingredient
                 Dish dish = new Dish();
                 dish.addComponent(ing);
                 plate.placeDish(dish);
@@ -120,6 +123,7 @@ public class AssemblyStation extends Station {
         
         // ========== Other Assembly Operations ==========
         
+        // Remove direct ingredient merging: must use Plate
     }
     
     // Helper method to handle Plate + Dish combination in both directions
@@ -157,3 +161,9 @@ public class AssemblyStation extends Station {
         return true;
     }
 }
+
+
+
+
+
+
