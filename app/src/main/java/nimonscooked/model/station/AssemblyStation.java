@@ -1,16 +1,12 @@
+// AssemblyStation.java
 package nimonscooked.model.station;
 
-import nimonscooked.model.item.Preparable;
-import nimonscooked.model.item.Item;
-import nimonscooked.model.item.Ingredient;
-import nimonscooked.model.item.IngredientState;
-import nimonscooked.model.item.Dish;
-import nimonscooked.model.item.Plate;
-import nimonscooked.model.item.KitchenUtensil;
 import nimonscooked.model.Chef;
 import nimonscooked.model.Position;
-import nimonscooked.model.ChefAction;
-import nimonscooked.util.GameConfig;
+import nimonscooked.model.item.Dish;
+import nimonscooked.model.item.Ingredient;
+import nimonscooked.model.item.Item;
+import nimonscooked.model.item.Plate;
 
 public class AssemblyStation extends Station {
     
@@ -24,7 +20,11 @@ public class AssemblyStation extends Station {
         // Assembly Station (A): Menyediakan permukaan kosong
         // untuk menaruh dan merakit bahan atau hidangan"
         
-        // Case 1: Taruh ingredient pertama (ANY STATE now allowed)
+        if (chef.hasItem() && heldItem != null) {
+            assemble(chef, this);
+            return;
+        }
+
         if (chef.hasItem() && heldItem == null) {
             Item item = chef.getInventory();
             
@@ -43,12 +43,6 @@ public class AssemblyStation extends Station {
                 chef.setInventory(null);
                 return;
             }
-        }
-        
-        // Case 2: Tambah ingredient ke dish yang ada
-        if (chef.hasItem() && heldItem != null) {
-            assemble(chef, this);
-            return;
         }
         
         // Case 3: Ambil dish/ingredient/plate
@@ -85,93 +79,47 @@ public class AssemblyStation extends Station {
                 station.takeItem(); // Remove ingredient
                 station.placeItem(plate); // Place plate with dish
                 chef.setInventory(null);
-                System.out.println("[ASSEMBLY] Plated at station (Kondisi 1)");
                 return;
-            }
-        }
-        
-        // KONDISI 2: "Piring bersih di tangan + ingredient berada di kitchen utensils,
-        // plating dilakukan dan diletakkan di inventori chef"
-        if (chefItem instanceof Plate && stationItem instanceof KitchenUtensil) {
-            Plate plate = (Plate) chefItem;
-            KitchenUtensil utensil = (KitchenUtensil) stationItem;
-            
-            if (plate.canPlate() && !utensil.isEmpty()) {
-                Dish dish = new Dish();
-                for (Preparable p : utensil.getContents()) {
-                    dish.addComponent(p);
+            } else if (plate.hasDish()) {
+                // Add ingredient to existing dish on plate
+                Dish dish = plate.getDish();
+                if (!dish.isComplete()) {
+                    dish.addComponent(ing);
+                    station.takeItem(); // Remove ingredient from station
+                    return;
                 }
-                plate.placeDish(dish);
-                utensil.clearContents();
-                
-                // HASIL: Piring+dish TETAP DI INVENTORY CHEF (chef still holds plate)
-                // No setInventory(null) here!
-                System.out.println("[ASSEMBLY] Plated in chef inventory (Kondisi 2)");
-                return;
             }
         }
         
-        // KONDISI 3: "Kitchen utensils berisi ingredient di tangan + piring bersih di station,
-        // ingredients pindah ke piring, utensils kosong tetap di inventory"
-        if (chefItem instanceof KitchenUtensil && stationItem instanceof Plate) {
-            KitchenUtensil utensil = (KitchenUtensil) chefItem;
+        // KONDISI 2: Ingredient in hand + Plate at station
+        if (chefItem instanceof Ingredient && stationItem instanceof Plate) {
+            Ingredient ing = (Ingredient) chefItem;
             Plate plate = (Plate) stationItem;
             
-            if (plate.canPlate() && !utensil.isEmpty()) {
+            // Case A: Plate is empty (create new dish)
+            if (plate.canPlate()) {
                 Dish dish = new Dish();
-                for (Preparable p : utensil.getContents()) {
-                    dish.addComponent(p);
-                }
+                dish.addComponent(ing);
                 plate.placeDish(dish);
-                utensil.clearContents();
-                
-                // HASIL: Plate+dish TETAP DI STATION, utensil kosong di chef inventory
-                System.out.println("[ASSEMBLY] Transferred to plate at station (Kondisi 3)");
+                chef.setInventory(null); // Remove ingredient from chef
                 return;
             }
+            
+            // Case B: Plate already has incomplete dish (add to dish)
+            if (plate.hasDish()) {
+                Dish dish = plate.getDish();
+                if (!dish.isComplete()) {
+                    dish.addComponent(ing);
+                    chef.setInventory(null); // Remove ingredient from chef
+                    return;
+                }
+            }
         }
+        
+        // Remove utensil-related assembly (pot/pan not used)
         
         // ========== Other Assembly Operations ==========
         
-        // Gabungkan ingredient ke dish yang ada (any state allowed)
-        if (chefItem instanceof Ingredient && stationItem instanceof Dish) {
-            Ingredient ing = (Ingredient) chefItem;
-            Dish dish = (Dish) stationItem;
-            if (dish.addComponent(ing)) {
-                chef.setInventory(null);
-            }
-            return;
-        }
-        
-        // NEW: Ingredient + Ingredient = Create new Dish
-        if (chefItem instanceof Ingredient && stationItem instanceof Ingredient) {
-            Ingredient ing1 = (Ingredient) chefItem;
-            Ingredient ing2 = (Ingredient) stationItem;
-            
-            // Prevent RAW + RAW combination
-            if (ing1.getState() == IngredientState.RAW && ing2.getState() == IngredientState.RAW) {
-                System.out.println("[ASSEMBLY] Cannot combine RAW + RAW ingredients");
-                return;
-            }
-            
-            // Prevent combining ingredients with different states
-            if (ing1.getState() != ing2.getState()) {
-                System.out.println("[ASSEMBLY] Cannot combine ingredients with different states: " + 
-                    ing1.getState() + " + " + ing2.getState());
-                return;
-            }
-            
-            // Create new dish with both ingredients
-            Dish newDish = new Dish();
-            newDish.addComponent(ing2); // Station ingredient first
-            newDish.addComponent(ing1); // Then chef ingredient
-            
-            // Replace station item with new dish
-            station.takeItem();
-            station.placeItem(newDish);
-            chef.setInventory(null);
-            return;
-        }
     }
     
     // Helper method to handle Plate + Dish combination in both directions
@@ -184,7 +132,6 @@ public class AssemblyStation extends Station {
             if (plate.canPlate() && dish.isComplete()) {
                 plate.placeDish(dish);
                 station.takeItem();
-                System.out.println("[ASSEMBLY] Dish placed on plate");
                 return true;
             }
         }
@@ -198,7 +145,6 @@ public class AssemblyStation extends Station {
                 plate.placeDish(dish);
                 chef.setInventory(plate); // Chef now holds plate with dish
                 station.takeItem();
-                System.out.println("[ASSEMBLY] Dish placed on plate");
                 return true;
             }
         }

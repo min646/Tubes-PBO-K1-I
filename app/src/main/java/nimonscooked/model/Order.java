@@ -1,26 +1,24 @@
 package nimonscooked.model;
 
 import javafx.application.Platform;
+
 import nimonscooked.model.item.Dish;
 import nimonscooked.util.GameConfig;
-/**
-Class untuk order aktif di game
-Order memiliki resep, skor, dan countdown timer
-Timer berjalan di background thread
-*/
-public class Order {
-    private int orderPosition;       // nomor urut order
-    private Recipe recipe;           // resep yang diminta
-    private int reward;              // skor jika berhasil
-    private int penalty;             // penalti jika gagal
-    private int timeLimit;           // total waktu (detik)
-    private volatile int remainingTime; // sisa waktu (detik)
-    private volatile boolean isCompleted; // order sudah selesai
-    private volatile boolean isExpired;   // order kadaluarsa
-    private volatile boolean isPaused;    // timer di-pause
-    private Thread timerThread;           // thread countdown
-    private Runnable onExpiredCallback;   // callback ketika expired
 
+// Order.java - Per SPEK dengan CONCURRENCY untuk timer countdown
+public class Order {
+    private int orderPosition;       // Nomor urut pesanan
+    private Recipe recipe;           // Resep yang diminta
+    private int reward;              // Skor jika berhasil
+    private int penalty;             // Penalti jika gagal
+    private int timeLimit;           // Batas waktu (seconds) - Per SPEK
+    private int remainingTime;       // Waktu tersisa (seconds) - diupdate oleh thread
+    private boolean isCompleted;
+    private boolean isExpired;       // Flag expired (diset oleh timer thread)
+    private boolean isPaused;        // Flag untuk pause timer
+    private Thread timerThread;
+    private Runnable onExpiredCallback;
+    
     public Order(int position, Recipe recipe) {
         this.orderPosition = position;
         this.recipe = recipe;
@@ -34,11 +32,11 @@ public class Order {
         this.timerThread = null;
         this.onExpiredCallback = null;
     }
-
+    
     /**
-    Memulai countdown timer di background thread
-    Timer akan tick setiap 1 detik
-    */
+     * Start countdown timer di background thread
+     * Thread akan tick setiap 1 detik dan update remainingTime
+     */
     public void startTimer(Runnable onExpiredCallback) {
         this.onExpiredCallback = onExpiredCallback;
         
@@ -83,19 +81,25 @@ public class Order {
         timerThread.start();
     }
     
-    // Stop timer thread (dipanggil ketika order completed atau cancelled)
+    /**
+     * Stop timer thread (dipanggil ketika order completed atau cancelled)
+     */
     public void stopTimer() {
         if (timerThread != null && timerThread.isAlive()) {
             timerThread.interrupt();
         }
     }
     
-    // Pause timer countdown (dipanggil ketika game paused)
+    /**
+     * Pause timer countdown (dipanggil ketika game paused)
+     */
     public void pauseTimer() {
         this.isPaused = true;
     }
-
-    // Resume timer countdown (dipanggil ketika game resumed)
+    
+    /**
+     * Resume timer countdown (dipanggil ketika game resumed)
+     */
     public void resumeTimer() {
         this.isPaused = false;
     }
@@ -109,41 +113,32 @@ public class Order {
         stopTimer(); // Stop countdown ketika order selesai
     }
     
-    // Setiap order memiliki time limit
+    /**
+     * Check if order has expired
+     * Per SPEK: Setiap order memiliki time limit
+     */
     public boolean isExpired() {
         return isExpired;
     }
-
-    // Diupdate secara real-time oleh timer thread
+    
+    /**
+     * Get remaining time in seconds
+     * Diupdate secara real-time oleh timer thread
+     */
     public int getRemainingTime() {
         return Math.max(0, remainingTime);
     }
-
-    public int getOrderPosition() { 
-        return orderPosition; 
-    }
-
-    public Recipe getRecipe() { 
-        return recipe; 
-    }
-
-    public String getRecipeName() { 
-        return recipe.getName(); 
-    }
-
-    public int getReward() { 
-        return reward; 
-    }
-
-    public int getPenalty() { 
-        return penalty; 
-    }
-
-    public int getTimeLimit() { 
-        return timeLimit; 
-    }
-
-    public boolean isCompleted() { 
-        return isCompleted; 
-    }
+    
+    // Getters
+    public int getOrderPosition() { return orderPosition; }
+    public Recipe getRecipe() { return recipe; }
+    public String getRecipeName() { return recipe.getName(); }
+    public int getReward() { return reward; }
+    public int getPenalty() { return penalty; }
+    public int getTimeLimit() { return timeLimit; }
+    public boolean isCompleted() { return isCompleted; }
 }
+
+
+
+

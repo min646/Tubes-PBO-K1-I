@@ -1,6 +1,7 @@
 package nimonscooked.model.station;
 
 
+<<<<<<< Updated upstream
 import java.util.ArrayList;
 import java.util.List;
 import nimonscooked.model.item.Dish;
@@ -9,23 +10,33 @@ import nimonscooked.util.GameConfig;
 import nimonscooked.model.item.IngredientState;
 import nimonscooked.exception.InvalidInteractionException;
 import nimonscooked.model.item.Item;
+=======
+import java.util.HashSet;
+import java.util.Set;
+>>>>>>> Stashed changes
 
+import nimonscooked.exception.InvalidInteractionException;
+import nimonscooked.model.item.Dish;
+import nimonscooked.model.item.IngredientState;
+import nimonscooked.model.item.KitchenUtensil;
+import nimonscooked.model.item.Item;
+import nimonscooked.model.item.Plate;
+import nimonscooked.model.item.Preparable;
+import nimonscooked.util.GameConfig;
+
+// Oven.java
 public class Oven extends KitchenUtensil implements CookingDevice {
-    private CookingStation location;
-    private boolean isOccupied;
-    private Dish dishInOven; 
+    private Plate plateInOven; // Store plate with dish during cooking
     
     public Oven(CookingStation station) {
-        this.location = station;
         this.maxCapacity = GameConfig.OVEN_CAPACITY;
-        this.contents = new ArrayList<>();
-        this.isOccupied = false;
+        this.contents = new HashSet<>();
         this.name = "Oven";
     }
     
     @Override
     public boolean isPortable() {
-        //Oven tidak portabel (diam di cooking station)
+        // Ref Spek: "Oven tidak portabel (diam di cooking station)"
         return false;
     }
     
@@ -35,6 +46,7 @@ public class Oven extends KitchenUtensil implements CookingDevice {
     }
     
     @Override
+<<<<<<< Updated upstream
     public boolean canAccept(Preparable ingredient) {
         // Ref Spek Pizza: "Adonan (Chopped) + Tomat (Chopped) + Keju (Chopped)"
         // Oven hanya terima dish dengan minimal 3 ingredients yang sudah CHOPPED
@@ -54,12 +66,19 @@ public class Oven extends KitchenUtensil implements CookingDevice {
             }
             
             return true;
+=======
+    public boolean canAccept(Item item) {
+        // New spec: Accept a Plate that has a Dish on it, regardless of ingredient count
+        if (item instanceof Plate) {
+            Plate plate = (Plate) item;
+            return plate.hasDish();
+>>>>>>> Stashed changes
         }
-        
         return false;
     }
     
     @Override
+<<<<<<< Updated upstream
     public void addIngredient(Preparable ingredient) {
         if (!canAccept(ingredient)) {
             throw new InvalidInteractionException("Oven requires complete pizza with CHOPPED ingredients");
@@ -71,32 +90,40 @@ public class Oven extends KitchenUtensil implements CookingDevice {
             this.dishInOven = dish;
             // Don't copy to contents - work with dish directly
             isOccupied = true;
+=======
+    public void addIngredient(Item item) {
+        if (!canAccept(item)) {
+            throw new InvalidInteractionException(
+                "Oven requires a plate with a dish"
+            );
+>>>>>>> Stashed changes
         }
+        // Store plate reference only (work with dish on plate directly)
+        this.plateInOven = (Plate) item;
     }
     
     @Override
     public void startCooking() {
-        if (dishInOven == null) {
+        if (plateInOven == null) {
             throw new InvalidInteractionException("Oven is empty");
         }
         
         // Cooking started by CookingStation
-        isOccupied = true;
     }
     
     @Override
     public boolean isEmpty() {
-        return dishInOven == null;
+        return plateInOven == null;
     }
     
     @Override
     public boolean isReady() {
         // Check if dish is complete and all ingredients are cooked
-        if (dishInOven == null) {
+        if (plateInOven == null || !plateInOven.hasDish()) {
             System.out.println("[OVEN] isReady: dishInOven is null");
             return false;
         }
-        
+        Dish dishInOven = plateInOven.getDish();
         System.out.println("[OVEN] isReady check: dishInOven.isComplete()=" + dishInOven.isComplete());
         for (Preparable p : dishInOven.getComponents()) {
             System.out.println("  - " + p.getIngredientType() + " state: " + p.getState());
@@ -111,31 +138,22 @@ public class Oven extends KitchenUtensil implements CookingDevice {
     }
     
     @Override
-    public List<Preparable> getContents() {
-        return new ArrayList<>(contents);
+    public Set<Preparable> getContents() {
+        return new HashSet<>(contents);
     }
     
-    public Dish extractDish() {
-        if (!isReady()) {
-            throw new InvalidInteractionException("Pizza not ready yet");
+    public Plate extractPlate() {
+        if (plateInOven == null) {
+            throw new InvalidInteractionException("Oven is empty");
         }
-        
-        // Return the original dish (components already cooked in place)
-        Dish dish = dishInOven;
-        
+        // Return the plate with dish (cooked or burned)
+        Plate plate = plateInOven;
         // Clear oven state
-        isOccupied = false;
-        dishInOven = null;
-        
-        return dish;
+        plateInOven = null;
+        return plate;
     }
-    
-    public void setLocation(CookingStation station) {
-        this.location = station;
-    }
-    
-    public Dish getDishInOven() {
-        return dishInOven;
+    public Plate getPlateInOven() {
+        return plateInOven;
     }
     
     @Override
@@ -145,6 +163,10 @@ public class Oven extends KitchenUtensil implements CookingDevice {
     
     @Override
     public String getDisplayInfo() {
-        return "Oven (" + contents.size() + "/" + GameConfig.OVEN_CAPACITY + ")";
+        return "Oven (plate=" + (plateInOven != null) + ")";
     }
 }
+
+
+
+

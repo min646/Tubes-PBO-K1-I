@@ -1,47 +1,42 @@
+// IngredientStorage.java
 package nimonscooked.model.station;
 
-import nimonscooked.model.item.Preparable;
-import nimonscooked.model.item.Item;
+import nimonscooked.model.Chef;
+import nimonscooked.model.Position;
+import nimonscooked.model.item.Dish;
 import nimonscooked.model.item.Ingredient;
 import nimonscooked.model.item.IngredientType;
-import nimonscooked.model.item.IngredientState;
-import nimonscooked.model.item.Dish;
+import nimonscooked.model.item.Item;
 import nimonscooked.model.item.Plate;
-import nimonscooked.model.item.KitchenUtensil;
-import nimonscooked.model.Chef;
-import nimonscooked.model.Map;
-import nimonscooked.model.Recipe;
-import nimonscooked.model.RecipeComponent;
-import nimonscooked.model.Position;
-import nimonscooked.model.ChefAction;
-import nimonscooked.exception.InvalidInteractionException;
-import nimonscooked.exception.GameException;
-import nimonscooked.util.GameConfig;
-import java.util.ArrayList;
-import java.util.List;
 
 public class IngredientStorage extends Station {
     private IngredientType ingredientType;
     
     public IngredientStorage(Position pos, IngredientType type) {
         super(pos);
-        this.ingredientType = type;
         this.stationType = "INGREDIENT_STORAGE";
+        this.ingredientType = type;
     }
     
     @Override
     public void interact(Chef chef) {
-        // Per SPEK: "Ingredient Storage (I): Menyediakan stok bahan mentah
-        // dari satu jenis ingredient. Jumlah stok bahan mentah tak terbatas.
-        // Station ini juga dapat digunakan untuk menaruh bahan atau merakit
-        // hidangan seperti Assembly Station"
-        
         // Ref Spek: "Jika di Ingredient Storage terdapat item di atasnya,
         // yang diambil terlebih dahulu adalah item di atasnya sebelum dapat
         // mengambil ingredient yang ada di dalam storage"
         
         // Case 1: Assembly function (plate + ingredient)
         if (chef.hasItem() && heldItem != null) {
+            Item chefItem = chef.getInventory();
+            Item stationItem = heldItem;
+            
+            if (!(chefItem instanceof Plate) && !(stationItem instanceof Ingredient)) {
+                chef.setInventory(stationItem);
+                heldItem = chefItem;
+                System.out.println("[INGREDIENT_STORAGE] Swap: Chef gave " + chefItem.getName() + 
+                    ", took " + stationItem.getName());
+                return;
+            }
+            
             handleAssembly(chef);
             return;
         }

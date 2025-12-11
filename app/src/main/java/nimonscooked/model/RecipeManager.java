@@ -1,27 +1,29 @@
 package nimonscooked.model;
 
+<<<<<<< Updated upstream
 import nimonscooked.model.item.IngredientState;
 import nimonscooked.model.item.IngredientType;
 
+=======
+>>>>>>> Stashed changes
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-/**
-Class untuk mengelola seluruh resep di game
-Menyimpan data resep dan menyediakan resep secara random
-*/
-public class RecipeManager {
-    private List<Recipe> recipes;    // semua resep yang tersedia
-    private Random random;           // untuk random order
+import nimonscooked.exception.InvalidRecipeException;
+import nimonscooked.model.item.Dish;
+import nimonscooked.model.item.IngredientState;
 
+public class RecipeManager {
+    private List<Recipe> recipes;
+    private Random random;
+    
     public RecipeManager() {
         this.recipes = new ArrayList<>();
         this.random = new Random();
         initializeHardcodedRecipes();
     }
-
-    // inisialisasi data resep pizza (map D)
+    
     private void initializeHardcodedRecipes() {
         // Pizza Margherita: Adonan (Cooked) + Tomat (Cooked) + Keju (Cooked)
         List<RecipeComponent> margheritaComponents = new ArrayList<>();
@@ -50,20 +52,18 @@ public class RecipeManager {
         recipes.add(ayam);
     }
     
-    // mendapatkan resep secara random
     public Recipe getRandomRecipe() {
         if (recipes.isEmpty()) {
             throw new InvalidRecipeException("No recipes available");
         }
+        
         return recipes.get(random.nextInt(recipes.size()));
     }
     
-    // mendapatkan semua resep
     public List<Recipe> getAllRecipes() {
         return new ArrayList<>(recipes);
     }
     
-    // validasi apakah sebuah dish sesuai dengan resep
     public boolean validateDish(Dish dish, Recipe recipe) {
         return recipe.matches(dish);
     }

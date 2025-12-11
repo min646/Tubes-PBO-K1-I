@@ -23,7 +23,6 @@ public class Dish extends Item implements Preparable{
     }
     
     public boolean addComponent(Preparable ingredient) {
-        // Cek duplikat ingredient berdasarkan jenisnya
         for (Preparable existing : components) {
             if (existing.getIngredientType().equals(ingredient.getIngredientType())) {
                 System.out.println("[DISH] Cannot add duplicate ingredient: " + 
@@ -35,12 +34,10 @@ public class Dish extends Item implements Preparable{
         return true;
     }
     
-    // Menandai dish sebagai lengkap (matang)
     public void markAsComplete() {
         this.isComplete = true;
     }
     
-    // Mengatur resep target dish
     public void setRecipe(Recipe recipe) {
         this.targetRecipe = recipe;
         if (recipe != null) {
@@ -48,17 +45,14 @@ public class Dish extends Item implements Preparable{
         }
     }
     
-    // Mengecek apakah dish sudah lengkap (matang)
     public boolean isComplete() {
         return isComplete;
     }
     
-    // Menghapus ingredient tertentu dari dish
     public void removeComponent(Preparable ingredient) {
         components.remove(ingredient);
     }
     
-    // Mengecek apakah dish sesuai dengan resep tertentu
     public boolean matches(Recipe recipe) {
         return recipe.matches(this);
     }

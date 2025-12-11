@@ -5,13 +5,13 @@ import java.io.InputStream;
 
 public class FontManager {
     private static FontManager instance;
-    private String gameFontFamily;
+    private Font customFont;
+    private Font titleFont;
+    private Font bodyFont;
+    private String customFamily;
     
-    // Default
-    private static final String DEFAULT_FONT = "Arial"; 
-
     private FontManager() {
-        loadCustomFont();
+        loadFonts();
     }
     
     public static FontManager getInstance() {
@@ -21,50 +21,37 @@ public class FontManager {
         return instance;
     }
     
-    private void loadCustomFont() {
+    private void loadFonts() {
         try {
-            // Di folder src/main/resources/font/
             InputStream fontStream = getClass().getResourceAsStream("/font/game-font.ttf");
-            
-            if (fontStream != null) {
-                // Load font random
-                Font font = Font.loadFont(fontStream, 67);
-                
-                if (font != null) {
-                    this.gameFontFamily = font.getFamily();
-                    System.out.println("[Info] Font " + this.gameFontFamily);
-                } else {
-                    useFallback();
-                }
-            } else {
-                System.err.println("[Warning] Tidak ditemukan font");
-                useFallback();
-            }
+            customFont = Font.loadFont(fontStream, 16);
+            titleFont = Font.loadFont(getClass().getResourceAsStream("/font/game-font.ttf"), 48);
+            bodyFont = Font.loadFont(getClass().getResourceAsStream("/font/game-font.ttf"), 24);
+            customFamily = customFont.getFamily();
+            System.out.println("[FONT] Custom font loaded successfully: " + customFamily);
         } catch (Exception e) {
-            System.err.println("[Error] Gagal load font " + e.getMessage());
-            useFallback();
+            System.err.println("[FONT] Error loading font: " + e.getMessage());
         }
     }
-    
-    private void useFallback() {
-        this.gameFontFamily = DEFAULT_FONT;
-        System.out.println("[Info] Pakai font default");
-    }
-    
+
     public Font getFont(double size) {
-        return Font.font(gameFontFamily, size);
+        return Font.font(customFamily, size);
     }
-    
-    // Ukuran base
+
     public Font getTitleFont() {
-        return getFont(48);
+        return titleFont;
     }
-    
+
     public Font getBodyFont() {
-        return getFont(24);
+        return bodyFont;
     }
-    
-    public Font getSmallFont() {
-        return getFont(16);
+
+    public String getFontStyle(double size) {
+        return String.format("-fx-font-family: 'Custom Game Font'; -fx-font-size: %.0fpx;", size);
     }
 }
+
+
+
+
+

@@ -1,38 +1,55 @@
 package nimonscooked.model.station;
 
-import nimonscooked.model.item.Preparable;
-import nimonscooked.model.item.Item;
+import javafx.application.Platform;
+import nimonscooked.exception.InvalidInteractionException;
+import nimonscooked.model.Chef;
+import nimonscooked.model.ChefAction;
+import nimonscooked.model.Position;
+import nimonscooked.model.item.Dish;
 import nimonscooked.model.item.Ingredient;
 import nimonscooked.model.item.IngredientState;
-import nimonscooked.model.item.Dish;
+import nimonscooked.model.item.Item;
 import nimonscooked.model.item.Plate;
-import nimonscooked.model.item.KitchenUtensil;
-import nimonscooked.model.Chef;
-import nimonscooked.model.Position;
-import nimonscooked.model.ChefAction;
+import nimonscooked.model.item.Preparable;
 import nimonscooked.util.GameConfig;
+import nimonscooked.view.AudioManager;
 
 public class CuttingStation extends Station {
-    private int cuttingProgress;    
-    private int cuttingDuration;     
     private boolean isCutting;
-    private boolean isPaused;        
+    private boolean isPaused;
+    private boolean isGamePaused;
     private Preparable itemBeingCut;
     private Chef usingChef;          // Chef yang sedang menggunakan station
+    private Thread cuttingThread;    // Thread untuk cutting process
+    private int cuttingProgress;     // Progress 0-100
     
     public CuttingStation(Position pos) {
         super(pos);
         this.stationType = "CUTTING_STATION";
-        this.cuttingDuration = GameConfig.CUTTING_DURATION; // 3000ms
-        this.cuttingProgress = 0;
         this.isCutting = false;
         this.isPaused = false;
+        this.isGamePaused = false;
+        this.itemBeingCut = null;
         this.usingChef = null;
+        this.cuttingThread = null;
     }
     
     @Override
     public void interact(Chef chef) {
-        // Case 1: Taruh ingredient untuk dipotong - LANGSUNG START CUTTING
+        if (chef.hasItem() && heldItem != null) {
+            Item chefItem = chef.getInventory();
+            Item stationItem = heldItem;
+            
+            if (!isCutting) {
+                chef.setInventory(stationItem);
+                heldItem = chefItem;
+                System.out.println("[CUTTING] Swap: Chef gave " + chefItem.getName() + 
+                    ", took " + stationItem.getName());
+                return;
+            }
+        }
+        
+        // Cutting
         if (chef.hasItem() && heldItem == null) {
             Item item = chef.getInventory();
             
@@ -45,7 +62,7 @@ public class CuttingStation extends Station {
                     
                     // LANGSUNG START CUTTING
                     startCutting(ing, chef);
-                    System.out.println("[CUTTING] Auto-started cutting for " + chef.getId());
+                    System.out.println("[CUTTING] Cutting for " + chef.getId());
                     return;
                 }
             }
@@ -85,17 +102,49 @@ public class CuttingStation extends Station {
         this.cuttingProgress = 0;
         this.usingChef = chef;
         chef.setCurrentAction(ChefAction.CUTTING);
-    }
-    
-    public void updateProgress(double deltaTime) {
-        if (!isCutting || isPaused) return; // Jangan lanjutkan jika paused
         
-        cuttingProgress += (int) deltaTime;
+        AudioManager.getInstance().playSFX("cutting-sound.wav");
         
-        // Clamp to max
-        if (cuttingProgress > cuttingDuration) {
-            cuttingProgress = cuttingDuration;
-        }
+        // Jalankan cutting di thread terpisah
+        cuttingThread = new Thread(() -> {
+            try {
+                long totalDuration = GameConfig.CUTTING_DURATION;
+                long tickInterval = 100;  // Update setiap 100ms
+                int totalTicks = (int) (totalDuration / tickInterval);
+                
+                for (int tick = 0; tick <= totalTicks; tick++) {
+                    if (!isCutting) break;
+                    
+                    while (isGamePaused) {
+                        Thread.sleep(50);
+                        if (!isCutting) break;
+                    }
+                    
+                    if (!isCutting) break;
+                    
+                    // Hitung progress
+                    int progress = (totalTicks > 0) ? (int) ((tick * 100) / totalTicks) : 100;
+                    cuttingProgress = progress;
+                    
+                    // Update UI
+                    Platform.runLater(() -> {});
+                    
+                    if (tick < totalTicks) {
+                        Thread.sleep(tickInterval);
+                    }
+                }
+                
+                Platform.runLater(() -> {
+                    completeCutting();
+                });
+            } catch (InterruptedException e) {
+                System.out.println("[CUTTING] Cutting thread interrupted");
+                Thread.currentThread().interrupt();
+            }
+        });
+        
+        cuttingThread.setName("CuttingThread");
+        cuttingThread.start();
     }
     
     public void completeCutting() {
@@ -105,21 +154,23 @@ public class CuttingStation extends Station {
         }
         isCutting = false;
         isPaused = false;
-        cuttingProgress = 0;
         if (usingChef != null) {
             usingChef.setCurrentAction(ChefAction.IDLE);
         }
         usingChef = null;
+        
+        // Play cutting complete sound
+        AudioManager.getInstance().playSFX("cutting-sound.wav");
         System.out.println("[CUTTING] Cutting complete, chef can move now");
     }
 
-    // Pause cutting (chef wants to move). Progress bar stays, progress frozen.
+    // Pause cutting (chef wants to move). Thread tetap berjalan.
     public void pauseCutting(Chef chef) {
         if (isCutting && usingChef == chef && !isPaused) {
             isPaused = true;
             usingChef.setCurrentAction(ChefAction.IDLE);
             usingChef = null; // release lock
-            System.out.println("[CUTTING] Cutting paused at " + cuttingProgress + "ms");
+            System.out.println("[CUTTING] Cutting paused");
         }
     }
 
@@ -129,18 +180,15 @@ public class CuttingStation extends Station {
             usingChef = chef;
             isPaused = false;
             chef.setCurrentAction(ChefAction.CUTTING);
-            System.out.println("[CUTTING] Cutting resumed at " + cuttingProgress + "ms");
+            AudioManager.getInstance().playSFX("cutting-sounds.wav");
+            System.out.println("[CUTTING] Cutting resumed (thread still running)");
         }
     }
     
-    private void handleAssembly(Chef chef) {
+    public void handleAssembly(Chef chef) {
         Item chefItem = chef.getInventory();
         Item stationItem = heldItem;
         
-        // ========== Per SPEK - Assembly (Plating) Action - 3 KONDISI ==========
-        
-        // KONDISI 1: "Piring bersih di tangan dan ingredient berada di [A], [C], atau [I] 
-        // tanpa kitchen utensils, plating dilakukan dan diletakkan di [A], [C], atau [I]"
         if (chefItem instanceof Plate && stationItem instanceof Ingredient) {
             Plate plate = (Plate) chefItem;
             Ingredient ing = (Ingredient) stationItem;
@@ -150,111 +198,44 @@ public class CuttingStation extends Station {
                 dish.addComponent(ing);
                 plate.placeDish(dish);
                 
-                // HASIL: Piring+dish DILETAKKAN DI STATION (chef tidak memegang lagi)
-                heldItem = plate; // Place plate with dish at station
+                heldItem = plate;
                 chef.setInventory(null);
-                System.out.println("[CUTTING] Plated at station (Kondisi 1)");
+                System.out.println("[CUTTING] Plated at station (new dish)");
                 return;
-            }
-        }
-        
-        // KONDISI 2: "Piring bersih di tangan + ingredient berada di kitchen utensils,
-        // plating dilakukan dan diletakkan di inventori chef"
-        if (chefItem instanceof Plate && stationItem instanceof KitchenUtensil) {
-            Plate plate = (Plate) chefItem;
-            KitchenUtensil utensil = (KitchenUtensil) stationItem;
-            
-            if (plate.canPlate() && !utensil.isEmpty()) {
-                Dish dish = new Dish();
-                for (Preparable p : utensil.getContents()) {
-                    dish.addComponent(p);
+            } else if (plate.hasDish()) {
+                Dish dish = plate.getDish();
+                if (!dish.isComplete()) {
+                    dish.addComponent(ing);
+                    heldItem = null;
+                    System.out.println("[CUTTING] Added ingredient to dish on plate");
+                    return;
                 }
-                plate.placeDish(dish);
-                utensil.clearContents();
-                
-                // HASIL: Piring+dish TETAP DI INVENTORY CHEF (chef still holds plate)
-                System.out.println("[CUTTING] Plated in chef inventory (Kondisi 2)");
-                return;
             }
         }
         
-        // KONDISI 3: "Kitchen utensils berisi ingredient di tangan + piring bersih di station,
-        // ingredients pindah ke piring, utensils kosong tetap di inventory"
-        if (chefItem instanceof KitchenUtensil && stationItem instanceof Plate) {
-            KitchenUtensil utensil = (KitchenUtensil) chefItem;
+        // Ingredient dibawa dan piring di station
+        if (chefItem instanceof Ingredient && stationItem instanceof Plate) {
+            Ingredient ing = (Ingredient) chefItem;
             Plate plate = (Plate) stationItem;
             
-            if (plate.canPlate() && !utensil.isEmpty()) {
+            if (plate.canPlate()) {
                 Dish dish = new Dish();
-                for (Preparable p : utensil.getContents()) {
-                    dish.addComponent(p);
-                }
+                dish.addComponent(ing);
                 plate.placeDish(dish);
-                utensil.clearContents();
-                
-                // HASIL: Plate+dish TETAP DI STATION, utensil kosong di chef inventory
-                System.out.println("[CUTTING] Transferred to plate at station (Kondisi 3)");
-                return;
-            }
-        }
-        
-        
-        if (chefItem instanceof Plate && stationItem instanceof Dish) {
-            Plate plate = (Plate) chefItem;
-            Dish dish = (Dish) stationItem;
-            
-            if (plate.canPlate() && dish.isComplete()) {
-                plate.placeDish(dish);
-                heldItem = null;
-                System.out.println("[CUTTING] Complete dish plated");
-                return;
-            }
-        }
-        
-        // Ingredient + Dish = Add to dish
-        if (chefItem instanceof Ingredient && stationItem instanceof Dish) {
-            Ingredient ing = (Ingredient) chefItem;
-            Dish dish = (Dish) stationItem;
-            if (dish.addComponent(ing)) {
                 chef.setInventory(null);
-            }
-            return;
-        }
-        
-        if (stationItem instanceof Ingredient && chefItem instanceof Dish) {
-            Ingredient ing = (Ingredient) stationItem;
-            Dish dish = (Dish) chefItem;
-            if (dish.addComponent(ing)) {
-                heldItem = null;
-            }
-            return;
-        }
-        
-        // Ingredient + Ingredient = Create new Dish
-        if (chefItem instanceof Ingredient && stationItem instanceof Ingredient) {
-            Ingredient ing1 = (Ingredient) chefItem;
-            Ingredient ing2 = (Ingredient) stationItem;
-            
-            
-            if (ing1.getState() == IngredientState.RAW && ing2.getState() == IngredientState.RAW) {
-                System.out.println("[ASSEMBLY] Cannot combine RAW + RAW ingredients");
+                System.out.println("[CUTTING] Created dish on plate at station with ingredient from hand");
                 return;
             }
             
-            // Prevent combining ingredients with different states
-            if (ing1.getState() != ing2.getState()) {
-                System.out.println("[ASSEMBLY] Cannot combine ingredients with different states: " + 
-                    ing1.getState() + " + " + ing2.getState());
-                return;
+            if (plate.hasDish()) {
+                Dish dish = plate.getDish();
+                if (!dish.isComplete()) {
+                    dish.addComponent(ing);
+                    chef.setInventory(null);
+                    System.out.println("[CUTTING] Added ingredient to dish on plate at station");
+                    return;
+                }
             }
-            
-            Dish dish = new Dish();
-            dish.addComponent(ing2); 
-            dish.addComponent(ing1);
-            
-            heldItem = dish;
-            chef.setInventory(null);
-            return;
         }
     }
     
@@ -268,9 +249,16 @@ public class CuttingStation extends Station {
     public Chef getUsingChef() { return usingChef; }
     
     public int getProgress() {
-        if (!isCutting) return 0;
-        return (cuttingProgress * 100) / cuttingDuration;
+        return cuttingProgress;
     }
 
     public boolean isPaused() { return isPaused; }
+    
+    public void setGamePaused(boolean paused) {
+        this.isGamePaused = paused;
+    }
+    
+    public boolean isGamePaused() {
+        return isGamePaused;
+    }
 }

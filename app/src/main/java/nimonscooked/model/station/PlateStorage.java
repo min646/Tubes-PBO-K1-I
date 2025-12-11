@@ -1,24 +1,14 @@
 package nimonscooked.model.station;
 
-import nimonscooked.model.item.Preparable;
-import nimonscooked.model.item.Item;
-import nimonscooked.model.item.Ingredient;
-import nimonscooked.model.item.IngredientState;
-import nimonscooked.model.item.Dish;
-import nimonscooked.model.item.Plate;
-import nimonscooked.model.item.KitchenUtensil;
-import nimonscooked.model.Chef;
-import nimonscooked.model.Map;
-import nimonscooked.model.Stage;
-import nimonscooked.model.Position;
-import nimonscooked.model.ChefAction;
-import nimonscooked.exception.InvalidInteractionException;
-import nimonscooked.exception.GameException;
-import nimonscooked.util.GameConfig;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Stack;
+
+import nimonscooked.exception.InvalidInteractionException;
+import nimonscooked.model.Chef;
+import nimonscooked.model.Position;
+import nimonscooked.model.item.Item;
+import nimonscooked.model.item.Plate;
 
 public class PlateStorage extends Station {
     private Stack<Plate> plateStack;  // SATU STACK: clean di bawah, dirty di atas
@@ -40,16 +30,26 @@ public class PlateStorage extends Station {
     
     @Override
     public void interact(Chef chef) {
-        // Ref Spek: "Tidak dapat melakukan drop item apapun pada station ini"
-        // Jadi HANYA bisa AMBIL, tidak bisa TARUH manual
+        // Per SPEK yang direvisi:
+        // - PlateStorage: ambil clean plate di awal game, terima dirty plate dari serving
+        // - WashingStation: tempat cuci dan mengambil clean plate hasil cucian
         
         if (!chef.hasItem()) {
-            // Try to take plates
+            // Try to take clean plates only
             takePlates(chef);
         } else {
-            throw new InvalidInteractionException(
-                "Cannot place items on Plate Storage. Use Washing Station for dirty plates."
-            );
+            // Accept dirty plates from serving
+            Item item = chef.getInventory();
+            if (item instanceof Plate && ((Plate) item).isDirty()) {
+                Plate dirtyPlate = (Plate) item;
+                returnDirtyPlate(dirtyPlate);
+                chef.setInventory(null);
+                System.out.println("[PLATE_STORAGE] Dirty plate stored");
+            } else {
+                throw new InvalidInteractionException(
+                    "Plate Storage only accepts dirty plates. Use Washing Station for clean plates."
+                );
+            }
         }
     }
     
@@ -99,7 +99,8 @@ public class PlateStorage extends Station {
      * Ref Spek: "Piring kotor yang berasal dari serving akan langsung
      * dikirim ke bagian paling atas stack"
      * 
-     * NOTE: This is called by ServingCounter after serving, NOT by interact()
+     * This is called by interact() when chef places dirty plate OR
+     * by ServingCounter after serving automatically
      */
     public void returnDirtyPlate(Plate plate) {
         if (!plate.isDirty()) {
@@ -121,35 +122,21 @@ public class PlateStorage extends Station {
         }
     }
     
-    /**
-     * Return clean plate to bottom of stack (after washing)
-     * This requires special handling since stack only allows top access
-     */
-    public void returnCleanPlate(Plate plate) {
-        if (plate.isDirty()) {
-            throw new IllegalArgumentException("Plate must be clean");
-        }
-        
-        // Pop all plates temporarily
-        List<Plate> tempStack = new ArrayList<>();
-        while (!plateStack.isEmpty()) {
-            tempStack.add(plateStack.pop());
-        }
-        
-        // Push clean plate first (will be at bottom)
-        plateStack.push(plate);
-        
-        // Push back all other plates (dirty on top, clean below)
-        for (int i = tempStack.size() - 1; i >= 0; i--) {
-            plateStack.push(tempStack.get(i));
-        }
-    }
-    
     @Override
     public boolean canInteract(Chef chef) {
-        // Can only take plates (not place)
-        if (chef.hasItem()) return false;
-        return !plateStack.isEmpty();
+        // Can take any plate (clean or dirty) OR place dirty plates
+        if (!chef.hasItem()) {
+            // Can take plate if stack is not empty
+            return !plateStack.isEmpty();
+        }
+        
+        if (chef.hasItem()) {
+            Item item = chef.getInventory();
+            // Can place dirty plates
+            return item instanceof Plate && ((Plate) item).isDirty();
+        }
+        
+        return false;
     }
     
     // Getters
@@ -173,3 +160,8 @@ public class PlateStorage extends Station {
         return count;
     }
 }
+
+
+
+
+

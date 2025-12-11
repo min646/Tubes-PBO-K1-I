@@ -1,13 +1,11 @@
 package nimonscooked.model;
 
-import nimonscooked.model.item.Ingredient;
 import nimonscooked.model.item.IngredientState;
+<<<<<<< Updated upstream
 import nimonscooked.model.item.IngredientType;
-
-/**
-Class untuk komponen resep
-Mendefinisikan ingredient dan state-nya 
-*/
+=======
+import nimonscooked.model.item.Preparable;
+>>>>>>> Stashed changes
 
 public class RecipeComponent {
     private String ingredientName;
@@ -18,19 +16,15 @@ public class RecipeComponent {
         this.requiredState = requiredState;
     }
 
-    public String getIngredientName() {
-        return ingredientName;
-    }
-
-    public IngredientState getRequiredState() {
-        return requiredState;
-    }
-
-    // mengecek apakah ingredient ini sesuai requirement
     public boolean matches(Preparable ingredient) {
+        // Cek tipe ingredient
         if (!ingredient.getIngredientType().equalsIgnoreCase(ingredientName)) {
             return false;
         }
+
         return ingredient.getState() == requiredState;
     }
+    
+    public String getIngredientName() { return ingredientName; }
+    public IngredientState getRequiredState() { return requiredState; }
 }

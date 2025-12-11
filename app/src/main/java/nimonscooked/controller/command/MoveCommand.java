@@ -1,3 +1,7 @@
+
+/**
+ * Command for chef movement
+ */
 package nimonscooked.controller.command;
 
 import nimonscooked.exception.InvalidMoveException;
@@ -18,6 +22,16 @@ public class MoveCommand implements Command {
     
     @Override
     public void execute() {
-        // y
+        try {
+            chef.move(direction, map);
+        } catch (InvalidMoveException e) {
+            System.out.println("Cannot move: " + e.getMessage());
+        }
     }
 }
+
+
+
+
+
+

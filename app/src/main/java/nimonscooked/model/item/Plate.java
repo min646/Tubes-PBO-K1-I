@@ -6,13 +6,33 @@ import java.util.HashSet;
 Class untuk piring bersih maupun kotor
 Piring kotor bisa ditumpuk (stack)
 */
+import java.util.HashSet;
+import nimonscooked.exception.InvalidInteractionException;
 
-public class Plate extends Item {
+public class Plate extends KitchenUtensil {
     private boolean isDirty;   // piring kotor atau bersih
     private Dish dishOnPlate;  // dish yang ada di piring (nullable)
 
     public Plate() {
+<<<<<<< Updated upstream
         super("Plate", 1);
+=======
+        this.isDirty = false;
+        this.dishOnPlate = null;
+        this.name = "Plate";
+        this.maxCapacity = 1;
+        this.contents = new HashSet<>();
+    }
+    
+    public void makeDirty() {
+        // Plate jadi kotor setelah dish di-serve
+        this.isDirty = true;
+        this.dishOnPlate = null;
+    }
+    
+    public void clean() {
+        // Plate kotor ga bisa digunakan untuk plating
+>>>>>>> Stashed changes
         this.isDirty = false;
         this.dishOnPlate = null;
         this.contents = new HashSet<>();
@@ -34,7 +54,7 @@ public class Plate extends Item {
     // meletakkan dish di piring
     public void placeDish(Dish dish) {
         if (!canPlate()) {
-            throw new IllegalStateException("Cannot plate: plate is dirty or occupied");
+            throw new InvalidInteractionException("Cannot plate: plate is dirty or occupied");
         }
         this.dishOnPlate = dish;
     }
@@ -46,19 +66,12 @@ public class Plate extends Item {
         return dish;
     }
 
+    public Dish getDish() {
+        return dishOnPlate;
+    }
+
     public boolean hasDish() {
         return dishOnPlate != null;
-    }
-
-    // piring jadi kotor (setelah serving)
-    public void makeDirty() {
-        this.isDirty = true;
-        this.dishOnPlate = null;  // dish sudah diserve, piring kosong tapi kotor
-    }
-
-    // mencuci piring jadi bersih
-    public void clean() {
-        this.isDirty = false;
     }
 
     @Override

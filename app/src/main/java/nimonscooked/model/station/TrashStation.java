@@ -1,21 +1,12 @@
+// TrashStation.java
 package nimonscooked.model.station;
 
-import nimonscooked.model.item.Preparable;
-import nimonscooked.model.item.Item;
-import nimonscooked.model.item.Ingredient;
-import nimonscooked.model.item.IngredientState;
-import nimonscooked.model.item.Dish;
-import nimonscooked.model.item.Plate;
-import nimonscooked.model.item.KitchenUtensil;
-import nimonscooked.model.Chef;
-import nimonscooked.model.Map;
-import nimonscooked.model.Stage;
-import nimonscooked.model.Position;
-import nimonscooked.model.ChefAction;
 import nimonscooked.exception.InvalidInteractionException;
-import nimonscooked.exception.GameException;
-import nimonscooked.util.GameConfig;
-
+import nimonscooked.model.Chef;
+import nimonscooked.model.Position;
+import nimonscooked.model.item.Item;
+import nimonscooked.model.item.KitchenUtensil;
+import nimonscooked.model.item.Plate;
 
 public class TrashStation extends Station {
     
@@ -70,3 +61,9 @@ public class TrashStation extends Station {
         return chef.hasItem();
     }
 }
+
+
+
+
+
+

@@ -1,50 +1,54 @@
+// WashingStation.java
 package nimonscooked.model.station;
 
-import nimonscooked.model.item.Preparable;
-import nimonscooked.model.item.Item;
-import nimonscooked.model.item.Ingredient;
-import nimonscooked.model.item.IngredientState;
-import nimonscooked.model.item.Dish;
-import nimonscooked.model.item.Plate;
-import nimonscooked.model.item.KitchenUtensil;
-import nimonscooked.model.Chef;
-import nimonscooked.model.Map;
-import nimonscooked.model.Position;
-import nimonscooked.model.ChefAction;
-import nimonscooked.exception.InvalidInteractionException;
-import nimonscooked.exception.GameException;
-import nimonscooked.util.GameConfig;
+import javafx.application.Platform;
 import java.util.LinkedList;
 import java.util.Queue;
 
+import nimonscooked.exception.InvalidInteractionException;
+import nimonscooked.model.Chef;
+import nimonscooked.model.Position;
+import nimonscooked.model.item.Item;
+import nimonscooked.model.item.Plate;
+import nimonscooked.model.station.WashingStorage;
+import nimonscooked.util.GameConfig;
+
+/**
+ * WashingStation - Tempat mencuci piring kotor
+ * Setelah selesai mencuci (3 detik), piring bersih otomatis dikirim ke WashingStorage
+ * CONCURRENCY: Washing dijalankan di thread terpisah (bukan game loop)
+ */
 public class WashingStation extends Station {
     private Queue<Plate> dirtyQueue;
-    private int washingProgress;
-    private int washingDuration;
     private boolean isWashing;
     private Chef usingChef; // Chef yang sedang mencuci (frozen)
-    private Map map; // Reference to map for finding PlateStorage
+    private WashingStorage targetStorage; // Target WashingStorage untuk hasil cucian
+    private Thread washingThread;   // Thread untuk washing process
+    private int washingProgress;    // Progress 0-100 (diupdate dalam thread loop)
     
     public WashingStation(Position pos) {
         super(pos);
         this.stationType = "WASHING_STATION";
         this.dirtyQueue = new LinkedList<>();
-        this.washingDuration = GameConfig.WASHING_DURATION; // 2000ms
-        this.washingProgress = 0;
         this.isWashing = false;
         this.usingChef = null;
+        this.targetStorage = null;
+        this.washingThread = null;
     }
     
-    public void setMap(Map map) {
-        this.map = map;
+    /**
+     * Link ke WashingStorage untuk mengirim hasil cucian
+     */
+    public void setTargetStorage(WashingStorage storage) {
+        this.targetStorage = storage;
     }
     
     @Override
     public void interact(Chef chef) {
-        // Per SPEK: "Piring hanya bisa diambil 1 per 1"
-        // Chef hanya bisa membawa 1 piring kotor pada satu waktu
+        // Per SPEK: WashingStation hanya untuk taruh dirty plate, bukan ambil clean plate
+        // Clean plate diambil di WashingStorage
         
-        // Case 1: Chef taruh dirty plate
+        // Chef taruh dirty plate
         if (chef.hasItem()) {
             Item item = chef.getInventory();
             
@@ -67,21 +71,13 @@ public class WashingStation extends Station {
             }
             
             throw new InvalidInteractionException("Can only wash dirty plates");
+        } else {
+            throw new InvalidInteractionException("WashingStation is for washing dirty plates. Get clean plates from Utensil Rack");
         }
     }
     
     public void addDirtyPlate(Plate plate) {
         dirtyQueue.add(plate);
-    }
-    
-    private PlateStorage findPlateStorage() {
-        if (map == null) {
-            throw new GameException("Map not set on WashingStation");
-        }
-        return (PlateStorage) map.getAllStations().stream()
-            .filter(s -> s instanceof PlateStorage)
-            .findFirst()
-            .orElseThrow(() -> new GameException("PlateStorage not found"));
     }
     
     public void startWashing(Chef chef) {
@@ -92,32 +88,65 @@ public class WashingStation extends Station {
         isWashing = true;
         washingProgress = 0;
         usingChef = chef; // Freeze chef while washing
-    }
-    
-    public void updateProgress(double deltaTime) {
-        if (!isWashing) return;
         
-        washingProgress += (int) deltaTime;
+        // CONCURRENCY: Jalankan washing di thread terpisah dengan smooth progress
+        washingThread = new Thread(() -> {
+            try {
+                long totalDuration = GameConfig.WASHING_DURATION;  // 3000ms
+                long tickInterval = 100;  // Update setiap 100ms
+                int totalTicks = (int) (totalDuration / tickInterval);
+                
+                // Loop dengan progress incremental
+                for (int tick = 0; tick <= totalTicks; tick++) {
+                    if (!isWashing) break;  // Stop if interrupted
+                    
+                    // Hitung progress (0-100)
+                    int progress = (totalTicks > 0) ? (int) ((tick * 100) / totalTicks) : 100;
+                    washingProgress = progress;  // Update field untuk dibaca render loop
+                    
+                    // Update UI dari thread dengan Platform.runLater
+                    Platform.runLater(() -> {
+                        // Progress bar akan di-render di StageView memanggil getProgress()
+                    });
+                    
+                    // Tidur 100ms sebelum tick berikutnya
+                    if (tick < totalTicks) {
+                        Thread.sleep(tickInterval);
+                    }
+                }
+                
+                // Setelah loop selesai, panggil completion logic
+                Platform.runLater(() -> {
+                    completeWashing();
+                });
+            } catch (InterruptedException e) {
+                System.out.println("[WASHING] Washing thread interrupted");
+                Thread.currentThread().interrupt();
+            }
+        });
         
-        if (washingProgress > washingDuration) {
-            washingProgress = washingDuration;
-        }
+        washingThread.setName("WashingThread");
+        washingThread.start();
     }
     
     public void completeWashing() {
         Plate plate = dirtyQueue.poll();
         if (plate != null) {
             plate.clean();
-            // Return clean plate directly to PlateStorage
-            PlateStorage plateStorage = findPlateStorage();
-            plateStorage.returnCleanPlate(plate);
-            System.out.println("[WASHING] Clean plate returned to PlateStorage");
+            
+            // PERUBAHAN UTAMA: Kirim ke WashingStorage, bukan simpan di cleanQueue
+            if (targetStorage != null && !targetStorage.isFull()) {
+                targetStorage.receivePlate(plate);
+                System.out.println("[WASHING] Clean plate sent to Utensil Rack");
+            } else {
+                // Fallback jika storage penuh atau tidak ada
+                System.out.println("[WASHING] WARNING: Utensil Rack full or not linked! Plate lost.");
+            }
         }
         
         Chef previousChef = usingChef; // Save before clearing
         
         isWashing = false;
-        washingProgress = 0;
         usingChef = null; // Unfreeze chef
         
         // Auto-start next wash if there are more dirty plates
@@ -128,9 +157,10 @@ public class WashingStation extends Station {
     
     @Override
     public boolean canInteract(Chef chef) {
+        // Hanya bisa taruh dirty plate (tidak bisa ambil)
         if (chef.hasItem()) {
             Item item = chef.getInventory();
-            // Accept only single dirty plate (per SPEK: "Piring hanya bisa diambil 1 per 1")
+            // Accept only single dirty plate
             if (item instanceof Plate && ((Plate) item).isDirty()) {
                 return true;
             }
@@ -143,7 +173,14 @@ public class WashingStation extends Station {
     public Chef getUsingChef() { return usingChef; }
     
     public int getProgress() {
-        if (!isWashing) return 0;
-        return (washingProgress * 100) / washingDuration;
+        // Return actual washing progress yang diupdate oleh thread loop (0-100)
+        // Ini dipanggil setiap frame oleh render untuk smooth progress bar animation
+        return washingProgress;
     }
 }
+
+
+
+
+
+

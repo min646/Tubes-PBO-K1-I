@@ -1,17 +1,17 @@
 package nimonscooked.model.station;
 
-import java.util.List;
+import java.util.Set;
+import nimonscooked.model.item.Item;
 import nimonscooked.model.item.Preparable;
-import nimonscooked.model.item.Ingredient;
 
 public interface CookingDevice {
 
     boolean isPortable();
     int capacity();
-    boolean canAccept(Ingredient ingredient);
+    boolean canAccept(Item item);
 
-    void addIngredient(Ingredient ingredient);
+    void addIngredient(Item item);
     void startCooking(); 
     boolean isReady();
-    List<Preparable> getContents();
+    Set<Preparable> getContents();
 }

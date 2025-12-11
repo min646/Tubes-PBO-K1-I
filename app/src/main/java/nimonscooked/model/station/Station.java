@@ -1,9 +1,12 @@
 package nimonscooked.model.station;
 
-import nimonscooked.model.Position;
 import nimonscooked.model.Chef;
+import nimonscooked.model.Position;
 import nimonscooked.model.item.Item;
 
+/**
+ * Abstract base class for all interactive stations.
+ */
 public abstract class Station {
     protected Position position;
     protected Item heldItem;
@@ -13,29 +16,39 @@ public abstract class Station {
         this.position = position;
         this.heldItem = null;
     }
-
-    //
+    
+    /**
+     * Interact with this station
+     * Ref Spek: "Pemain hanya dapat berinteraksi dengan station apabila
+     * berdiri di petak yang berdekatan (adjacent cell)"
+     */
     public abstract void interact(Chef chef);
     
-    //
+    /**
+     * Check if chef can interact with this station
+     */
     public abstract boolean canInteract(Chef chef);
-
-    //Meletakan item di station
+    
+    /**
+     * Place item on station
+     */
     public void placeItem(Item item) {
         if (heldItem != null) {
             throw new IllegalStateException("Station already has an item");
         }
         this.heldItem = item;
     }
-
-    //fungsi mengambil item di station
+    
+    /**
+     * Take item from station
+     */
     public Item takeItem() {
         Item item = this.heldItem;
         this.heldItem = null;
         return item;
     }
-
-    //Getter untuk class ini
+    
+    // Getters
     public Position getPosition() {
         return position;
     }
@@ -57,3 +70,8 @@ public abstract class Station {
         return stationType + " at " + position;
     }
 }
+
+
+
+
+

@@ -1,5 +1,6 @@
 package nimonscooked.view;
 
+
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.geometry.Insets;
@@ -8,55 +9,217 @@ import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
-import javafx.scene.text.TextAlignment;
+import javafx.scene.layout.HBox;
 
+/**
+ * How To Play View - Full Image-Based UI with Section Carousel
+ * Uses FontManager and ImageManager for consistent styling
+ * Navigate between sections using left/right arrow buttons
+ */
 public class HowToPlayView {
     private VBox root;
     private Button backButton;
+    private Button prevButton;
+    private Button nextButton;
+    private Label pageIndicator;
+    private VBox contentContainer;
+    private final FontManager fontManager = FontManager.getInstance();
+    private final ImageManager imageManager = ImageManager.getInstance();
     
-    public HowToPlayView() {
-        initView();
+    // Sections data
+    private static class Section {
+        String title;
+        String content;
+        
+        Section(String title, String content) {
+            this.title = title;
+            this.content = content;
+        }
     }
     
-    private void initView() {
+    private Section[] sections;
+    private int currentSectionIndex = 0;
+    
+    public void initialize() {
+        // Initialize sections
+        sections = new Section[]{
+            new Section(
+                "KONTROL GAME",
+                "WASD       - Gerakkan Chef Aktif\n" +
+                "E          - Interaksi dengan Station / Ambil Item\n" +
+                "Q          - Ambil / Letakkan Item ke Lantai\n" +
+                "TAB        - Ganti Chef Aktif\n" +
+                "ESC        - Pause Game"
+            ),
+            new Section(
+                "NGAPAIN?",
+                "• Kerjakan pesanan sebelum waktu habis\n" +
+                "• Setiap stage memiliki target skor yang berbeda\n" +
+                "• Koordinasikan 2 chef untuk efisiensi maksimal\n" +
+                "• Gunakan station yang tepat untuk setiap bahan\n" +
+                "• Pesanan yang terlambat akan expired"
+            ),
+            new Section(
+                "CARA MASAK!",
+                "1. Ambil bahan dari Ingredient Storage\n" +
+                "2. Potong bahan di Cutting Station (jika perlu)\n" +
+                "3. Masak bahan di Cooking Station\n" +
+                "4. Ambil piring dari Plate Storage\n" +
+                "5. Susun pizza sesuai resep pesanan\n" +
+                "6. Kirim pesanan di Serving Counter"
+            ),
+            new Section(
+                "TIPS!",
+                "• Baca pesanan dengan teliti sebelum memasak\n" +
+                "• Siapkan bahan-bahan terlebih dahulu\n" +
+                "• Cuci piring kotor di Washing Station\n" +
+                "• Manfaatkan kedua chef secara bersamaan\n" +
+                "• Perhatikan timer pesanan!"
+            )
+        };
         
-        root = new VBox(25);
+        root = new VBox(20);
         root.setAlignment(Pos.CENTER);
-        root.setPadding(new Insets(40));
-        root.setStyle("-fx-background-color: #2c3e50;");
+        root.setPadding(new Insets(40, 50, 40, 50));
+        root.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
         
+        // Apply background image
+        imageManager.applyBackground(root, "howtoplay-bg.png", "#2c3e50");
+        
+        // Title
         Label title = new Label("HOW TO PLAY");
-        
-        title.setFont(FontManager.getInstance().getFont(32)); 
+        title.setFont(fontManager.getFont(42));
         title.setStyle("-fx-text-fill: #ecf0f1; -fx-font-weight: bold;");
         
-        String textContent = 
-            "WASD   : Gerak Chef\n" +
-            "E         : Interaksi (Potong/Masak/Cuci)\n" +
-            "Q        : Ambil / Taruh Item\n" +
-            "TAB    : Ganti Chef (Switch)\n" +
-            "ESC    : Pause Game";
-            
-        Label instructions = new Label(textContent);
-        instructions.setFont(FontManager.getInstance().getFont(20));
-        instructions.setStyle("-fx-text-fill: #bdc3c7;");
-        instructions.setTextAlignment(TextAlignment.LEFT);
+        // Content container untuk section
+        contentContainer = new VBox(15);
+        contentContainer.setAlignment(Pos.CENTER);
+        contentContainer.setMinHeight(300);
+        contentContainer.setMaxHeight(350);
         
+        // Navigation bar (Previous | Page Indicator | Next)
+        HBox navigationBar = createNavigationBar();
+        
+        // Bottom buttons
+        HBox bottomBar = createBottomBar();
+        
+        root.getChildren().addAll(
+            title,
+            contentContainer,
+            navigationBar,
+            bottomBar
+        );
+        
+        // Display first section
+        displaySection(0);
+    }
+    
+    private HBox createNavigationBar() {
+        HBox navBar = new HBox(20);
+        navBar.setAlignment(Pos.CENTER);
+        navBar.setPadding(new Insets(15, 0, 15, 0));
+        
+        // Previous button
+        prevButton = new Button("◀ BACK");
+        prevButton.setFont(fontManager.getFont(18));
+        prevButton.setPrefSize(120, 45);
+        imageManager.applyButtonImages(prevButton, "button-prev-normal.png", "button-prev-hover.png");
+        prevButton.setStyle(prevButton.getStyle() + "-fx-text-fill: white;");
+        prevButton.setOnAction(e -> previousSection());
+        
+        // Page indicator
+        pageIndicator = new Label();
+        pageIndicator.setFont(fontManager.getFont(18));
+        pageIndicator.setStyle("-fx-text-fill: #ecf0f1; -fx-font-weight: bold;");
+        pageIndicator.setMinWidth(150);
+        pageIndicator.setAlignment(Pos.CENTER);
+        
+        // Next button
+        nextButton = new Button("NEXT ▶");
+        nextButton.setFont(fontManager.getFont(18));
+        nextButton.setPrefSize(120, 45);
+        imageManager.applyButtonImages(nextButton, "button-next-normal.png", "button-next-hover.png");
+        nextButton.setStyle(nextButton.getStyle() + "-fx-text-fill: white;");
+        nextButton.setOnAction(e -> nextSection());
+        
+        navBar.getChildren().addAll(prevButton, pageIndicator, nextButton);
+        return navBar;
+    }
+    
+    private HBox createBottomBar() {
+        HBox bottomBar = new HBox();
+        bottomBar.setAlignment(Pos.CENTER);
+        bottomBar.setPadding(new Insets(15, 0, 0, 0));
+        
+        // Back button
         backButton = new Button("BACK TO MENU");
-        backButton.setFont(FontManager.getInstance().getFont(18));
+        backButton.setFont(fontManager.getFont(20));
+        backButton.setPrefSize(250, 50);
+        imageManager.applyButtonImages(backButton, "button-back-normal.png", "button-back-hover.png");
+        backButton.setStyle(backButton.getStyle() + "-fx-text-fill: white;");
         
-        // Styling tombol
-        String defaultStyle = "-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-cursor: hand; -fx-background-radius: 5;";
-        String hoverStyle = "-fx-background-color: #c0392b; -fx-text-fill: white; -fx-cursor: hand; -fx-background-radius: 5;";
+        bottomBar.getChildren().add(backButton);
+        return bottomBar;
+    }
+    
+    private void displaySection(int index) {
+        if (index < 0 || index >= sections.length) {
+            return;
+        }
         
-        backButton.setStyle(defaultStyle);
-        backButton.setPrefWidth(200);
+        currentSectionIndex = index;
+        contentContainer.getChildren().clear();
         
-        // Hover
-        backButton.setOnMouseEntered(e -> backButton.setStyle(hoverStyle));
-        backButton.setOnMouseExited(e -> backButton.setStyle(defaultStyle));
+        Section section = sections[index];
+        VBox sectionBox = createSectionBox(section.title, section.content);
+        contentContainer.getChildren().add(sectionBox);
         
-        root.getChildren().addAll(title, instructions, backButton);
+        // Update page indicator
+        pageIndicator.setText((index + 1) + " / " + sections.length);
+        
+        // Update button states
+        prevButton.setDisable(index == 0);
+        nextButton.setDisable(index == sections.length - 1);
+    }
+    
+    private void previousSection() {
+        if (currentSectionIndex > 0) {
+            displaySection(currentSectionIndex - 1);
+        }
+    }
+    
+    private void nextSection() {
+        if (currentSectionIndex < sections.length - 1) {
+            displaySection(currentSectionIndex + 1);
+        }
+    }
+    
+    private VBox createSectionBox(String sectionTitle, String content) {
+        VBox section = new VBox(10);
+        section.setAlignment(Pos.TOP_CENTER);
+        section.setMaxWidth(800);
+        section.setPadding(new Insets(20, 25, 20, 25));
+        section.setStyle(
+            "-fx-background-color: rgba(52, 73, 94, 1); " +
+            "-fx-background-radius: 15; " +
+            "-fx-border-color: #3498db; " +
+            "-fx-border-width: 3; " +
+            "-fx-border-radius: 15;"
+        );
+        
+        Label titleLabel = new Label(sectionTitle);
+        titleLabel.setFont(fontManager.getFont(28));
+        titleLabel.setStyle("-fx-text-fill: #3498db; -fx-font-weight: bold;");
+        
+        Label contentLabel = new Label(content);
+        contentLabel.setFont(fontManager.getFont(16));
+        contentLabel.setStyle("-fx-text-fill: #ecf0f1; -fx-line-spacing: 6px;");
+        contentLabel.setWrapText(true);
+        contentLabel.setMaxWidth(750);
+        contentLabel.setPadding(new Insets(15, 0, 0, 0));
+        
+        section.getChildren().addAll(titleLabel, contentLabel);
+        return section;
     }
     
     public void setOnBack(EventHandler<ActionEvent> handler) {
@@ -67,3 +230,8 @@ public class HowToPlayView {
         return root;
     }
 }
+
+
+
+
+
