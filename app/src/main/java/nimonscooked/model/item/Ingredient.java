@@ -1,93 +1,39 @@
 package nimonscooked.model.item;
 
 /**
-Class untuk bahan masakan
-Implements Preparable karena bisa diproses (potong/masak)
-*/
-
-public class Ingredient extends Item implements Preparable {
+ * Class untuk merepresentasikan bahan makanan (Ingredient).
+ */
+public class Ingredient extends Item {
     private IngredientType type;
     private IngredientState state;
 
     public Ingredient(IngredientType type) {
+        super(type.name());
         this.type = type;
-        this.state = IngredientState.RAW;
-        this.name = type.getDisplayName();
+        this.state = IngredientState.RAW; // Default state adalah RAW
     }
 
-    @Override
-    public boolean canBeChopped() {
-        // Ref Spek Map D: "Adonan, Tomat, Keju, Sosis, Ayam (perlu dipotong)"
-        return type.canBeChopped() && state == IngredientState.RAW;
+    public IngredientType getType() {
+        return type;
     }
-    
-    @Override
-    public boolean canBeCooked() {
-        // Ref Spek Map D: Pizza harus dimasak SETELAH assembly
-        // Individual ingredient tidak bisa dimasak langsung
-        // (kecuali untuk map lain seperti pasta/burger)
-        return type.canBeCooked() && (state == IngredientState.CHOPPED || state == IngredientState.COOKING);
-    }
-    
-    @Override
-    public boolean canBePlacedOnPlate() {
-        // Bisa di-plate jika bukan RAW
-        return state != IngredientState.RAW;
-    }
-    
-    @Override
-    public void chop() {
-        if (!canBeChopped()) {
-            throw new InvalidInteractionException(
-                "Cannot chop " + name + " in state " + state
-            );
-        }
-        state = IngredientState.CHOPPED;
-    }
-    
-    @Override
-    public void cook() {
-        if (!canBeCooked()) {
-            throw new InvalidInteractionException(
-                "Cannot cook " + name + " in state " + state
-            );
-        }
-        state = IngredientState.COOKED;
-    }
-    
-    @Override
-    public void burn() {
-        // Bahan yang telah dimasak > 24 detik otomatis BURNED
-        state = IngredientState.BURNED;
-        this.name = "Unknown Instance";
-    }
-    
-    @Override
+
     public IngredientState getState() {
         return state;
     }
-    
+
     public void setState(IngredientState state) {
         this.state = state;
     }
-    
+
     @Override
-    public String getIngredientType() {
-        return type.getDisplayName();
+    public Item clone() {
+        Ingredient clone = new Ingredient(this.type);
+        clone.setState(this.state);
+        return clone;
     }
-    
-    @Override
-    public Ingredient clone() {
-        Ingredient copy = new Ingredient(this.type);
-        copy.setState(this.state);
-        return copy;
-    }
-    
+
     @Override
     public String getDisplayInfo() {
-        if (state == IngredientState.BURNED) {
-            return "Unknown Instance (Burned)";
-        }
-        return name + " (" + state.getDisplayName() + ")";
+        return name + " (" + state + ")";
     }
 }

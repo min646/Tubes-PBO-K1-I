@@ -1,13 +1,12 @@
 package nimonscooked.model.item;
 
 /**
-Berbagai bahan yang ada di map D 
-*/
-
+ * Enum untuk tipe bahan makanan (IngredientType).
+ */
 public enum IngredientType {
-    ADONAN,
-    TOMAT,
-    KEJU,
-    SOSIS,
-    AYAM
+    TOMATO,
+    LETTUCE,
+    CHEESE,
+    BEEF,
+    CHICKEN
 }

@@ -36,7 +36,7 @@ public class Game implements Observer {
      */
     public void update(double deltaTime) {
         if (currentState == GameState.PLAYING && currentStage != null) {
-            currentStage.update(deltaTime);
+            currentStage.update(deltaTime); // Meneruskan update ke currentStage
         }
     }
 

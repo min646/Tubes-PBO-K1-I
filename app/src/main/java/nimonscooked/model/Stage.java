@@ -7,10 +7,7 @@ import java.util.Queue;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.logging.Logger;
 
-import nimonscooked.model.station.CookingStation;
-import nimonscooked.model.station.CuttingStation;
 import nimonscooked.model.station.Station;
-import nimonscooked.model.station.WashingStation;
 import nimonscooked.util.GameConfig;
 import nimonscooked.util.Observable;
 import nimonscooked.util.Observer;
@@ -25,9 +22,7 @@ public class Stage implements Observable {
 
     // Order System
     private final Queue<Order> orderQueue;
-    // Menggunakan CopyOnWriteArrayList agar thread-safe saat diakses
-    // oleh Game Loop (Main Thread) dan Order Timer (Background Thread) secara bersamaan.
-    private final List<Order> activeOrders;
+    private final CopyOnWriteArrayList<Order> activeOrders; // Thread-safe list
     private final RecipeManager recipeManager;
     private int orderCounter;
     private long lastOrderSpawnTime;
@@ -91,6 +86,7 @@ public class Stage implements Observable {
 
         notifyObservers("STAGE_INITIALIZED");
     }
+
     /**
      * Memindahkan order dari queue ke active list dan menyalakan timernya.
      */
@@ -123,13 +119,7 @@ public class Stage implements Observable {
 
         // Update progress setiap station
         for (Station station : map.getAllStations()) {
-            if (station instanceof CuttingStation) {
-                ((CuttingStation) station).updateProgress(deltaTime);
-            } else if (station instanceof CookingStation) {
-                ((CookingStation) station).updateProgress(deltaTime);
-            } else if (station instanceof WashingStation) {
-                ((WashingStation) station).updateProgress(deltaTime);
-            }
+            station.update(deltaTime); // Polymorphic call
         }
 
         // Spawn Order Baru secara berkala

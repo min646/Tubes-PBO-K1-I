@@ -1,11 +1,10 @@
 package nimonscooked.model.item;
 
 /**
-Abstract class untuk semua item yang bisa dipegang chef
-*/
-
+ * Abstract class untuk semua item yang bisa dipegang chef.
+ */
 public abstract class Item {
-    protected String name;  // nama item, misal "TOMAT"
+    protected String name; // Nama item, misal "TOMAT"
 
     public Item() {
         this.name = "Item";
@@ -18,13 +17,13 @@ public abstract class Item {
     public String getName() {
         return name;
     }
-    
-    // clone item untuk duplikasi
+
+    // Clone item untuk duplikasi
     public abstract Item clone();
-    
-    // mendapatkan informasi display untuk UI
+
+    // Mendapatkan informasi display untuk UI
     public abstract String getDisplayInfo();
-    
+
     @Override
     public String toString() {
         return getDisplayInfo();
