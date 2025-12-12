@@ -6,6 +6,7 @@ import java.util.List;
 import javafx.application.Platform;
 import nimonscooked.exception.InvalidInteractionException;
 import nimonscooked.model.Chef;
+import nimonscooked.model.ChefAction;
 import nimonscooked.model.Position;
 import nimonscooked.model.Recipe;
 import nimonscooked.model.RecipeComponent;
@@ -302,6 +303,18 @@ public class CookingStation extends Station {
     public int getBurnProgress() {
         // Burn progress yang diupdate thread
         return burnProgress;
+    }
+    
+    // Stop cooking thread saat game exit
+    public void stopCooking() {
+        isCooking = false;
+        if (cookingThread != null && cookingThread.isAlive()) {
+            cookingThread.interrupt();
+        }
+        if (usingChef != null) {
+            usingChef.setCurrentAction(ChefAction.IDLE);
+            usingChef = null;
+        }
     }
 }
 

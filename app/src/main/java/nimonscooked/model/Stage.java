@@ -361,6 +361,28 @@ public class Stage implements Observable {
         }
     }
     
+    // Stop semua background thread sebelum exit game
+    public void stopAllThreads() {
+        // Stop semua order timer threads
+        for (Order order : activeOrders) {
+            order.stopTimer();
+        }
+        for (Order order : orderQueue) {
+            order.stopTimer();
+        }
+        
+        // Stop cutting station threads
+        for (Station station : map.getAllStations()) {
+            if (station instanceof CuttingStation cs) {
+                cs.stopCutting();
+            } else if (station instanceof CookingStation cs) {
+                cs.stopCooking();
+            } else if (station instanceof WashingStation ws) {
+                ws.stopWashing();
+            }
+        }
+    }
+    
     // Resume semua order timer dan station
     public void resume() {
         if (isPaused) {

@@ -7,6 +7,7 @@ import java.util.Queue;
 
 import nimonscooked.exception.InvalidInteractionException;
 import nimonscooked.model.Chef;
+import nimonscooked.model.ChefAction;
 import nimonscooked.model.Position;
 import nimonscooked.model.item.Item;
 import nimonscooked.model.item.Plate;
@@ -142,6 +143,18 @@ public class WashingStation extends Station {
         // auto-start pencucian berikutnya jika masih ada piring kotor
         if (!dirtyQueue.isEmpty() && previousChef != null) {
             startWashing(previousChef);
+        }
+    }
+    
+    // Stop washing thread saat game exit
+    public void stopWashing() {
+        isWashing = false;
+        if (washingThread != null && washingThread.isAlive()) {
+            washingThread.interrupt();
+        }
+        if (usingChef != null) {
+            usingChef.setCurrentAction(ChefAction.IDLE);
+            usingChef = null;
         }
     }
     

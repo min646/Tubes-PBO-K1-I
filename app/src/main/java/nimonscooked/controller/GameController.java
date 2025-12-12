@@ -254,6 +254,11 @@ public class GameController {
             gameLoop.stop();
         }
         
+        // Hentikan semua background thread
+        if (game.getCurrentStage() != null) {
+            game.getCurrentStage().stopAllThreads();
+        }
+        
         // Hentikan musik background
         AudioManager.getInstance().stopMusic();
         game.exitToMenu();

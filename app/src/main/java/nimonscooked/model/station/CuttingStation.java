@@ -195,6 +195,18 @@ public class CuttingStation extends Station {
             AudioManager.getInstance().playSFX("cutting-sound.wav");
         }
     }
+    
+    // Stop cutting thread saat game exit
+    public void stopCutting() {
+        isCutting = false;
+        if (cuttingThread != null && cuttingThread.isAlive()) {
+            cuttingThread.interrupt();
+        }
+        if (usingChef != null) {
+            usingChef.setCurrentAction(ChefAction.IDLE);
+            usingChef = null;
+        }
+    }
 
     // Gabungkan bahan mentah dengan piring untuk buat hidangan
     public void handleAssembly(Chef chef) {
