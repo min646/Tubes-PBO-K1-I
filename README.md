@@ -3,7 +3,7 @@
 Repository ini dibuat untuk memenuhi Tugas Besar IF2010 Pemrograman Berorientasi Objek 2025/2026  
 Proyek ini menggunakan Gradle sebagai builder dan JavaFX untuk membuat antarmuka game.
 
-![nimong](https://github.com/min646/tubes-PBO-K1-I/app/src/main/resources/ui/backgrounds/nimong.png)
+![nimong](https://github.com/min646/tubes-PBO-K1-I/blob/main/app/src/main/resources/ui/backgrounds/nimong.png)
 
 ## Kompilasi
 
