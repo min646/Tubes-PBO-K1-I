@@ -17,6 +17,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
 
 import nimonscooked.model.Chef;
 import nimonscooked.model.Direction;
@@ -452,7 +453,7 @@ public class StageView implements Observer {
             
             if (cleanCount > 5) {
                 gc.setFill(Color.WHITE);
-                gc.setFont(FontManager.getInstance().getFont(12));
+                gc.setFont(Font.font("System", 12));
                 gc.fillText("x" + cleanCount, screenX + 4, screenY + tileSize - 4);
             }
         }
@@ -544,7 +545,7 @@ public class StageView implements Observer {
             
             // per spek: tampilkan sisa waktu untuk setiap order
             int remainingTime = order.getRemainingTime();
-            String timeColor = remainingTime < 15 ? "#e74c3c" : "#3498db"; // Red if < 15s
+            String timeColor = remainingTime < 15 ? "#ff6e5eff" : "#56b8faff"; // Red if < 15s
             Label timeLabel = new Label("Time: " + remainingTime + "s");
             timeLabel.setFont(fontManager.getFont(13));
             timeLabel.setStyle("-fx-text-fill: " + timeColor + "; -fx-font-weight: bold;");
@@ -597,7 +598,7 @@ public class StageView implements Observer {
         String inventoryInfo = activeChef.hasItem() ? 
             activeChef.getInventory().getDisplayInfo() : "Empty";
         
-        Label chefLabel = new Label("Active: " + activeChef.getName() + " || Holding: " + inventoryInfo);
+        Label chefLabel = new Label("Active: " + activeChef.getName() + "  ||  Holding: " + inventoryInfo);
         chefLabel.setFont(fontManager.getFont(16));
         chefLabel.setStyle("-fx-font-size: 16px; -fx-text-fill: white;");
         

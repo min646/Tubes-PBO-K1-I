@@ -56,7 +56,7 @@ public class StageSelectView {
         // Title
         VBox topBar = new VBox(10);
         topBar.setAlignment(Pos.CENTER);
-        topBar.setPadding(new Insets(20, 15, 10, 10));
+        topBar.setPadding(new Insets(40, 30, 40, 30));
         
         Label title = new Label("SELECT STAGE");
         title.setFont(fontManager.getFont(45));
