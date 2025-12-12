@@ -1,6 +1,7 @@
 package nimonscooked.model.station;
 
 
+import java.util.Iterator;
 import java.util.List;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -110,14 +111,21 @@ public class ServingCounter extends Station {
         
         List<Order> orders = stage.getActiveOrders();
         
-        for (Order order : orders) {
+        // gunakan iterator untuk menghapus order dengan aman saat looping
+        Iterator<Order> iterator = orders.iterator();
+        while (iterator.hasNext()) {
+            Order order = iterator.next();
             if (order.matches(dish)) {
-                // Found matching order
+                // order berhasil diselesaikan
                 order.markCompleted();
-                orders.remove(order);
+                iterator.remove(); // aman dari ConcurrentModificationException
                 stage.addScore(order.getReward());
                 stage.resetConsecutiveFailures();
-                stage.generateNewOrder();
+                
+                // spawn order baru hanya jika belum mencapai max
+                if (orders.size() < GameConfig.MAX_ACTIVE_ORDERS) {
+                    stage.generateNewOrder();
+                }
                 return true;
             }
         }

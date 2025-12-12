@@ -1,6 +1,7 @@
 // Stage.java
 package nimonscooked.model;
 
+import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Queue;
@@ -180,31 +181,57 @@ public class Stage implements Observable {
     private void spawnNewOrders() {
         long currentTime = System.currentTimeMillis();
         boolean canSpawnByInterval = (currentTime - lastOrderSpawnTime) >= GameConfig.ORDER_SPAWN_INTERVAL;
-        boolean hasSpaceForOrder = activeOrders.size() < GameConfig.MAX_ACTIVE_ORDERS;
         
-        // Spawn dari schedule interval
+        // cek ketat: pastikan jumlah active orders tidak melebihi max
+        int currentActiveCount = activeOrders.size();
+        boolean hasSpaceForOrder = currentActiveCount < GameConfig.MAX_ACTIVE_ORDERS;
+        
+        // spawn dari schedule interval hanya jika masih ada space
         if (canSpawnByInterval && hasSpaceForOrder) {
             generateNewOrder();
-            activeOrders.add(orderQueue.poll());
-            notifyObservers("NEW_ORDER");
-            lastOrderSpawnTime = currentTime;
+            Order newOrder = orderQueue.poll();
+            if (newOrder != null && activeOrders.size() < GameConfig.MAX_ACTIVE_ORDERS) {
+                activeOrders.add(newOrder);
+                notifyObservers("NEW_ORDER");
+                lastOrderSpawnTime = currentTime;
+            }
         }
         
-        // Spawn dari queue jika ada space dan queue penuh
-        if (hasSpaceForOrder && !orderQueue.isEmpty()) {
-            activeOrders.add(orderQueue.poll());
-            notifyObservers("NEW_ORDER");
+        // spawn dari queue jika masih ada space (double check)
+        while (activeOrders.size() < GameConfig.MAX_ACTIVE_ORDERS && !orderQueue.isEmpty()) {
+            Order queuedOrder = orderQueue.poll();
+            if (queuedOrder != null) {
+                activeOrders.add(queuedOrder);
+                notifyObservers("NEW_ORDER");
+            }
         }
     }    
     // Penanganan order
     
-    // Order timeout, hitung sebagai gagal dan bikin order baru
+    // Order timeout, hitung sebagai gagal tanpa ganggu state lain (seperti chef inventory)
     private void handleOrderExpired(Order expiredOrder) {
-        // Remove dari active orders jika ada
-        if (activeOrders.contains(expiredOrder)) {
-            activeOrders.remove(expiredOrder);
+        // gunakan iterator untuk remove order dengan aman
+        Iterator<Order> iterator = activeOrders.iterator();
+        boolean wasRemoved = false;
+        
+        while (iterator.hasNext()) {
+            Order order = iterator.next();
+            if (order == expiredOrder) {
+                iterator.remove(); // aman, tidak ganggu chef atau item lain
+                wasRemoved = true;
+                break;
+            }
+        }
+        
+        // hanya proses jika order memang ada di active list
+        if (wasRemoved) {
             handleFailedOrder(expiredOrder);
-            generateNewOrder(); // Queue next order
+            
+            // spawn order baru hanya jika masih ada space
+            if (activeOrders.size() < GameConfig.MAX_ACTIVE_ORDERS) {
+                generateNewOrder();
+            }
+            
             notifyObservers("ORDER_EXPIRED");
         }
     }
