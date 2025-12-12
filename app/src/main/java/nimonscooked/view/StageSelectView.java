@@ -90,8 +90,15 @@ public class StageSelectView {
         backButton.setFont(fontManager.getFont(20));
         backButton.setPrefSize(200, 50);
         
-        // Button images
-        imageManager.applyButtonImages(backButton, "button-back-normal.png", "button-back-hover.png");
+        // Pure CSS styling for button (keep background image for the view) with preserved font family
+        String backFamily = fontManager.getFont(20).getFamily();
+        String backBase = "-fx-background-color: #34495e; -fx-text-fill: white; -fx-padding: 10px 30px; -fx-background-radius: 8; -fx-border-color: transparent; -fx-cursor: hand; " +
+            "-fx-font-family: '" + backFamily + "'; -fx-font-size: 20px;";
+        String backHover = "-fx-background-color: #3d566e; -fx-text-fill: white; -fx-padding: 10px 30px; -fx-background-radius: 8; -fx-border-color: transparent; -fx-cursor: hand; " +
+            "-fx-font-family: '" + backFamily + "'; -fx-font-size: 20px;";
+        backButton.setStyle(backBase);
+        backButton.setOnMouseEntered(e -> backButton.setStyle(backHover));
+        backButton.setOnMouseExited(e -> backButton.setStyle(backBase));
 
         
         backButton.setOnAction(e -> {
@@ -154,8 +161,15 @@ public class StageSelectView {
         playButton.setFont(fontManager.getFont(18));
         playButton.setPrefSize(120, 40);
         
-        // Apply button images
-        imageManager.applyButtonImages(playButton, "button-play-normal.png", "button-play-hover.png");
+        // Pure CSS styling for play button with preserved font family
+        String playFamily = fontManager.getFont(18).getFamily();
+        String playBase = "-fx-background-color: #34495e; -fx-text-fill: white; -fx-padding: 8px 24px; -fx-background-radius: 8; -fx-border-color: transparent; -fx-cursor: hand; " +
+            "-fx-font-family: '" + playFamily + "'; -fx-font-size: 18px;";
+        String playHover = "-fx-background-color: #3d566e; -fx-text-fill: white; -fx-padding: 8px 24px; -fx-background-radius: 8; -fx-border-color: transparent; -fx-cursor: hand; " +
+            "-fx-font-family: '" + playFamily + "'; -fx-font-size: 18px;";
+        playButton.setStyle(playBase);
+        playButton.setOnMouseEntered(e -> playButton.setStyle(playHover));
+        playButton.setOnMouseExited(e -> playButton.setStyle(playBase));
 
         
         playButton.setOnAction(e -> {

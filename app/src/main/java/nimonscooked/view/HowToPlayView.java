@@ -123,7 +123,15 @@ public class HowToPlayView {
         prevButton = new Button("◀ BACK");
         prevButton.setFont(fontManager.getFont(18));
         prevButton.setPrefSize(120, 45);
-        imageManager.applyButtonImages(prevButton, "button-prev-normal.png", "button-prev-hover.png");
+        // Pure CSS styling with preserved font family
+        String prevFamily = fontManager.getFont(18).getFamily();
+        String prevBase = "-fx-background-color: #34495e; -fx-text-fill: white; -fx-padding: 8px 16px; -fx-background-radius: 8; -fx-border-color: transparent; -fx-cursor: hand; " +
+            "-fx-font-family: '" + prevFamily + "'; -fx-font-size: 18px;";
+        String prevHover = "-fx-background-color: #3d566e; -fx-text-fill: white; -fx-padding: 8px 16px; -fx-background-radius: 8; -fx-border-color: transparent; -fx-cursor: hand; " +
+            "-fx-font-family: '" + prevFamily + "'; -fx-font-size: 18px;";
+        prevButton.setStyle(prevBase);
+        prevButton.setOnMouseEntered(e -> prevButton.setStyle(prevHover));
+        prevButton.setOnMouseExited(e -> prevButton.setStyle(prevBase));
 
         prevButton.setOnAction(e -> previousSection());
         
@@ -138,7 +146,15 @@ public class HowToPlayView {
         nextButton = new Button("NEXT ▶");
         nextButton.setFont(fontManager.getFont(18));
         nextButton.setPrefSize(120, 45);
-        imageManager.applyButtonImages(nextButton, "button-next-normal.png", "button-next-hover.png");
+        // Pure CSS styling with preserved font family
+        String nextFamily = fontManager.getFont(18).getFamily();
+        String nextBase = "-fx-background-color: #34495e; -fx-text-fill: white; -fx-padding: 8px 16px; -fx-background-radius: 8; -fx-border-color: transparent; -fx-cursor: hand; " +
+            "-fx-font-family: '" + nextFamily + "'; -fx-font-size: 18px;";
+        String nextHover = "-fx-background-color: #3d566e; -fx-text-fill: white; -fx-padding: 8px 16px; -fx-background-radius: 8; -fx-border-color: transparent; -fx-cursor: hand; " +
+            "-fx-font-family: '" + nextFamily + "'; -fx-font-size: 18px;";
+        nextButton.setStyle(nextBase);
+        nextButton.setOnMouseEntered(e -> nextButton.setStyle(nextHover));
+        nextButton.setOnMouseExited(e -> nextButton.setStyle(nextBase));
 
         nextButton.setOnAction(e -> nextSection());
         
@@ -155,7 +171,15 @@ public class HowToPlayView {
         backButton = new Button("BACK TO MENU");
         backButton.setFont(fontManager.getFont(20));
         backButton.setPrefSize(250, 50);
-        imageManager.applyButtonImages(backButton, "button-back-normal.png", "button-back-hover.png");
+        // Pure CSS styling with preserved font family
+        String backFamily = fontManager.getFont(20).getFamily();
+        String backBase = "-fx-background-color: #34495e; -fx-text-fill: white; -fx-padding: 10px 24px; -fx-background-radius: 10; -fx-border-color: transparent; -fx-cursor: hand; " +
+            "-fx-font-family: '" + backFamily + "'; -fx-font-size: 20px; -fx-font-weight: bold;";
+        String backHover = "-fx-background-color: #3d566e; -fx-text-fill: white; -fx-padding: 10px 24px; -fx-background-radius: 10; -fx-border-color: transparent; -fx-cursor: hand; " +
+            "-fx-font-family: '" + backFamily + "'; -fx-font-size: 20px; -fx-font-weight: bold;";
+        backButton.setStyle(backBase);
+        backButton.setOnMouseEntered(e -> backButton.setStyle(backHover));
+        backButton.setOnMouseExited(e -> backButton.setStyle(backBase));
 
         
         bottomBar.getChildren().add(backButton);
