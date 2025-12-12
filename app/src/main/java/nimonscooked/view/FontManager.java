@@ -38,6 +38,10 @@ public class FontManager {
         return Font.font(customFamily, size);
     }
 
+    public Font getFont() {
+        return Font.font(customFamily, 16);
+    }
+
     public Font getTitleFont() {
         return titleFont;
     }
@@ -47,7 +51,12 @@ public class FontManager {
     }
 
     public String getFontStyle(double size) {
-        return String.format("-fx-font-family: 'Custom Game Font'; -fx-font-size: %.0fpx;", size);
+        String family = (customFamily != null && !customFamily.isEmpty()) ? customFamily : Font.getDefault().getFamily();
+        return String.format("-fx-font-family: '%s'; -fx-font-size: %.0fpx;", family, size);
+    }
+
+    public String getFamily() {
+        return customFamily;
     }
 }
 

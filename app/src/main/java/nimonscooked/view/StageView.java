@@ -58,6 +58,7 @@ public class StageView implements Observer {
     private StackPane pauseOverlay;
     private final FontManager fontManager = FontManager.getInstance();
     private final ImageManager imageManager = ImageManager.getInstance();
+    private Runnable onMenuAction;
     
     private int tileSize;
     
@@ -82,6 +83,11 @@ public class StageView implements Observer {
         
         // Register as observer
         stage.addObserver(this);
+    }
+
+    // Allow controller to set menu action
+    public void setOnMenuAction(Runnable onMenuAction) {
+        this.onMenuAction = onMenuAction;
     }
     
     private void setupUI() {
@@ -520,7 +526,7 @@ public class StageView implements Observer {
     public void updateOrders(List<Order> orders) {
         orderPanel.getChildren().clear();
         
-        Label title = new Label("ACTIVE ORDERS");
+        Label title = new Label("ORDERS");
         title.setFont(fontManager.getFont(16));
         title.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: white;");
         orderPanel.getChildren().add(title);
@@ -683,8 +689,24 @@ public class StageView implements Observer {
         
         content.getChildren().addAll(title, instruction, menuInstruction);
         pauseOverlay.getChildren().add(content);
-        
+        pauseOverlay.setOnKeyPressed(e -> {
+            switch (e.getCode()) {
+                case ESCAPE:
+                    hidePauseOverlay();
+                    gameCanvas.requestFocus();
+                    break;
+                case M:
+                    if (onMenuAction != null) {
+                        onMenuAction.run();
+                    }
+                    break;
+                default:
+                    break;
+            }
+        });
+
         wrapper.getChildren().add(pauseOverlay);
+        Platform.runLater(() -> pauseOverlay.requestFocus());
     }
     
     public void hidePauseOverlay() {

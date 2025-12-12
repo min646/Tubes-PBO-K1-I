@@ -126,6 +126,10 @@ public class GameController {
             
             gameView.showStage(game.getCurrentStage());
             stageController = new StageController(game.getCurrentStage(), gameView.getStageView());
+            // Wire 'M' key in pause overlay to return to main menu
+            if (gameView.getStageView() != null) {
+                gameView.getStageView().setOnMenuAction(() -> exitToMenu());
+            }
             
             stageController.updateView();
             AudioManager.getInstance().playMusic("bossa_nova_raw.mp3");
