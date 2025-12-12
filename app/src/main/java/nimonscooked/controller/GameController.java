@@ -200,6 +200,9 @@ public class GameController {
             chef.setCurrentAction(ChefAction.IDLE);
         }
         
+        // Save hasil stage ke history segera saat game over (jangan tunggu exit ke menu)
+        game.saveStageResult();
+        
         // Tampilkan overlay dengan opsi restart/menu
         stageController.getStageView().showFinalGameOver(
             game.getCurrentStage().getStatus(),

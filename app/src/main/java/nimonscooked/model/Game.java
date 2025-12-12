@@ -195,7 +195,8 @@ public class Game {
         }
     }
     
-    public void exitToMenu() {
+    // Simpan hasil stage ke history (dipanggil saat game over)
+    public void saveStageResult() {
         if (currentStage != null) {
             // tentukan final status berdasar score dan stage status
             StageStatus finalStatus = currentStage.getStatus();
@@ -216,6 +217,10 @@ public class Game {
             );
             stageHistory.add(result);
         }
+    }
+    
+    // Keluar dari stage (cleanup saja, result sudah di-save saat game over)
+    public void exitToMenu() {
         currentStage = null;
     }
     
