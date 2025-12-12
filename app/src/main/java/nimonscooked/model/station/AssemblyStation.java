@@ -17,40 +17,52 @@ public class AssemblyStation extends Station {
     
     @Override
     public void interact(Chef chef) {
-        // Assembly Station (A): Menyediakan permukaan kosong
-        // untuk menaruh dan merakit bahan atau hidangan"
-        
+        // Jika chef punya item dan station punya item, lakukan Swap
+        if (chef.hasItem() && heldItem != null && !canAssemble(chef.getInventory(), heldItem)) {
+            swapItems(chef);
+            return;
+        }
+
+        // Coba assembly (gabung Plate + Ingredient atau Dish + Plate)
         if (chef.hasItem() && heldItem != null) {
             assemble(chef, this);
             return;
         }
 
+        // Chef meletakkan item (jika station kosong)
         if (chef.hasItem() && heldItem == null) {
             Item item = chef.getInventory();
             
-            if (item instanceof Ingredient) {
-                // Accept ingredient in any state (RAW, CHOPPED, COOKED)
-                placeItem(item);
-                chef.setInventory(null);
-                return;
-            } else if (item instanceof Dish) {
-                placeItem(item);
-                chef.setInventory(null);
-                return;
-            } else if (item instanceof Plate) {
-                // Accept plates too
+            if (item instanceof Ingredient || item instanceof Dish || item instanceof Plate) {
                 placeItem(item);
                 chef.setInventory(null);
                 return;
             }
         }
         
-        // Case 3: Ambil dish/ingredient/plate
+        // Chef mengambil item dari station
         if (!chef.hasItem() && heldItem != null) {
             chef.pickUp(heldItem);
             heldItem = null;
             return;
         }
+    }
+    
+    // Tukar item antara chef dan station
+    private void swapItems(Chef chef) {
+        Item chefItem = chef.getInventory();
+        Item stationItem = heldItem;
+        chef.setInventory(stationItem);
+        heldItem = chefItem;
+    }
+    
+    // Cek apakah kedua item bisa di-assemble
+    private boolean canAssemble(Item chefItem, Item stationItem) {
+        if (chefItem instanceof Plate && stationItem instanceof Ingredient) return true;
+        if (chefItem instanceof Ingredient && stationItem instanceof Plate) return true;
+        if (chefItem instanceof Plate && stationItem instanceof Dish) return true;
+        if (chefItem instanceof Dish && stationItem instanceof Plate) return true;
+        return false;
     }
     
     public void assemble(Chef chef, Station station) {

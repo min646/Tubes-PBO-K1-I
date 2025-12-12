@@ -24,29 +24,26 @@ public class IngredientStorage extends Station {
         // yang diambil terlebih dahulu adalah item di atasnya sebelum dapat
         // mengambil ingredient yang ada di dalam storage"
         
-        // Case 1: Assembly function (plate + ingredient)
+        // Jika chef punya item dan station punya item, lakukan Swap (jika bukan assembly)
+        if (chef.hasItem() && heldItem != null && !canAssemble(chef.getInventory(), heldItem)) {
+            swapItems(chef);
+            return;
+        }
+        
+        // Coba assembly (gabung Plate + Ingredient)
         if (chef.hasItem() && heldItem != null) {
-            Item chefItem = chef.getInventory();
-            Item stationItem = heldItem;
-            
-            if (!(chefItem instanceof Plate) && !(stationItem instanceof Ingredient)) {
-                chef.setInventory(stationItem);
-                heldItem = chefItem;
-                return;
-            }
-            
             handleAssembly(chef);
             return;
         }
         
-        // Case 2: Ada item di atas storage - ambil dulu
+        // Ada item di atas storage - ambil dulu
         if (heldItem != null && !chef.hasItem()) {
             chef.pickUp(heldItem);
             heldItem = null;
             return;
         }
         
-        // Case 3: Chef taruh item di atas storage
+        // Chef taruh item di atas storage
         if (chef.hasItem() && heldItem == null) {
             Item item = chef.getInventory();
             
@@ -58,12 +55,27 @@ public class IngredientStorage extends Station {
             }
         }
         
-        // Case 4: Ambil ingredient dari storage (jika tangan kosong dan tidak ada item di atas)
+        // Ambil ingredient dari storage (jika tangan kosong dan tidak ada item di atas)
         if (!chef.hasItem() && heldItem == null) {
             Ingredient ingredient = createIngredient();
             chef.pickUp(ingredient);
             return;
         }
+    }
+    
+    // Tukar item antara chef dan station
+    private void swapItems(Chef chef) {
+        Item chefItem = chef.getInventory();
+        Item stationItem = heldItem;
+        chef.setInventory(stationItem);
+        heldItem = chefItem;
+    }
+    
+    // Cek apakah kedua item bisa di-assemble
+    private boolean canAssemble(Item chefItem, Item stationItem) {
+        if (chefItem instanceof Plate && stationItem instanceof Ingredient) return true;
+        if (chefItem instanceof Ingredient && stationItem instanceof Plate) return true;
+        return false;
     }
     
     private void handleAssembly(Chef chef) {
