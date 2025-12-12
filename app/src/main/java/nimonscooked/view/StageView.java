@@ -86,7 +86,8 @@ public class StageView implements Observer {
     
     private void setupUI() {
         root = new BorderPane();
-        root.setStyle("-fx-padding: 0;"); // Remove gaps
+        // Set background behind the map canvas
+        root.setStyle("-fx-background-color: #34495e; -fx-padding: 0;"); // Remove gaps
         
         // Create wrapper to hold root + overlays
         wrapper = new StackPane();
@@ -97,14 +98,20 @@ public class StageView implements Observer {
         orderPanel = new VBox(10);
         orderPanel.setPadding(new Insets(10));
         orderPanel.setMinWidth(250);
+        orderPanel.setStyle("-fx-background-color: #34495e; -fx-padding: 8;");
         
         root.setRight(orderPanel);
         
         HBox topBar = new HBox(20);
         topBar.setPadding(new Insets(10));
+        // Set background for the entire top bar area behind score/chef panels
+        topBar.setStyle("-fx-background-color: #34495e;");
         
         scorePanel = new HBox();
         chefPanel = new HBox();
+        // Match orderBox styling for consistency
+        scorePanel.setStyle("-fx-background-color: #447e70; -fx-padding: 10; -fx-border-color: #ecf0f1; -fx-border-width: 2; -fx-background-radius: 6;");
+        chefPanel.setStyle("-fx-background-color: #447e70; -fx-padding: 10; -fx-border-color: #ecf0f1; -fx-border-width: 2; -fx-background-radius: 6;");
         scorePanel.setSpacing(10);
         chefPanel.setSpacing(10);
         
@@ -520,7 +527,7 @@ public class StageView implements Observer {
         
         for (Order order : orders) {
             VBox orderBox = new VBox(5);
-            orderBox.setStyle("-fx-background-color: #34495e; -fx-padding: 10; -fx-border-color: #ecf0f1; -fx-border-width: 2;");
+            orderBox.setStyle("-fx-background-color: #447e70; -fx-padding: 10; -fx-border-color: #ecf0f1; -fx-border-width: 2;");
             
             Label orderLabel = new Label("Order #" + order.getOrderPosition());
             orderLabel.setFont(fontManager.getFont(14));
@@ -560,8 +567,8 @@ public class StageView implements Observer {
         scorePanel.getChildren().clear();
         
         Label scoreLabel = new Label("SCORE: " + score);
-        scoreLabel.setFont(fontManager.getFont(18));
-        scoreLabel.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: white;");
+        scoreLabel.setFont(fontManager.getFont(16));
+        scoreLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: white;");
         
         // Per SPEK: Display countdown timer
         int remainingTime = stageModel.getRemainingTime();
@@ -570,8 +577,8 @@ public class StageView implements Observer {
         String timeStr = String.format("%d:%02d", minutes, seconds);
         
         Label timerLabel = new Label("TIME: " + timeStr);
-        timerLabel.setFont(fontManager.getFont(18));
-        timerLabel.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: " + 
+        timerLabel.setFont(fontManager.getFont(16));
+        timerLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: " + 
             (remainingTime < 30 ? "red" : "white") + ";");
         
         // Add spacing between labels
@@ -586,8 +593,8 @@ public class StageView implements Observer {
             activeChef.getInventory().getDisplayInfo() : "Empty";
         
         Label chefLabel = new Label("Active: " + activeChef.getName() + " || Holding: " + inventoryInfo);
-        chefLabel.setFont(fontManager.getFont(18));
-        chefLabel.setStyle("-fx-font-size: 18px; -fx-text-fill: white;");
+        chefLabel.setFont(fontManager.getFont(16));
+        chefLabel.setStyle("-fx-font-size: 16px; -fx-text-fill: white;");
         
         chefPanel.getChildren().add(chefLabel);
     }

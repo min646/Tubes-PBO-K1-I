@@ -32,6 +32,7 @@ public class StageSelectView {
         
         StageConfig(String name, String mapType, int targetScore, int timeLimit, String description) {
             this.name = name;
+            this.mapType = mapType;
             this.targetScore = targetScore;
             this.timeLimit = timeLimit;
             this.description = description;
@@ -53,22 +54,22 @@ public class StageSelectView {
         imageManager.applyBackground(root, "stage-select-bg.png", "#2c3e50");
         
         // Title
-        VBox topBar = new VBox(50);
+        VBox topBar = new VBox(10);
         topBar.setAlignment(Pos.CENTER);
-        topBar.setPadding(new Insets(60, 20, 20, 20));
+        topBar.setPadding(new Insets(30, 20, 20, 20));
         
         Label title = new Label("SELECT STAGE");
         title.setFont(fontManager.getFont(60));
-        title.setStyle("-fx-text-fill: #0a1b2dff;");
+        title.setStyle("-fx-text-fill: #0a1b2dff; -fx-effect: dropshadow(three-pass-box, #55aaffff, 3, 0.0, 1, 1");
         
         topBar.getChildren().add(title);
         root.setTop(topBar);
         
         // Stage selection
         GridPane stageGrid = new GridPane();
-        stageGrid.setHgap(30);
-        stageGrid.setVgap(30);
-        stageGrid.setPadding(new Insets(20, 50, 20, 50));
+        stageGrid.setHgap(10);
+        stageGrid.setVgap(10);
+        stageGrid.setPadding(new Insets(20, 10, 20, 10));
         stageGrid.setAlignment(Pos.CENTER);
         
         for (int i = 0; i < STAGES.length; i++) {
@@ -78,7 +79,7 @@ public class StageSelectView {
         
         ScrollPane scrollPane = new ScrollPane(stageGrid);
         scrollPane.setFitToWidth(true);
-        scrollPane.setStyle("-fx-background: transparent; -fx-background-color: transparent;");
+        scrollPane.setStyle("-fx-background: #34495e; -fx-background-color: #34495e;");
         root.setCenter(scrollPane);
         
         // Back
@@ -94,7 +95,7 @@ public class StageSelectView {
         String backFamily = fontManager.getFont(20).getFamily();
         String backBase = "-fx-background-color: #34495e; -fx-text-fill: white; -fx-padding: 10px 30px; -fx-background-radius: 8; -fx-border-color: transparent; -fx-cursor: hand; " +
             "-fx-font-family: '" + backFamily + "'; -fx-font-size: 20px;";
-        String backHover = "-fx-background-color: #3d566e; -fx-text-fill: white; -fx-padding: 10px 30px; -fx-background-radius: 8; -fx-border-color: transparent; -fx-cursor: hand; " +
+        String backHover = "-fx-background-color: #293b4dff; -fx-text-fill: white; -fx-padding: 10px 30px; -fx-background-radius: 8; -fx-border-color: transparent; -fx-cursor: hand; " +
             "-fx-font-family: '" + backFamily + "'; -fx-font-size: 20px;";
         backButton.setStyle(backBase);
         backButton.setOnMouseEntered(e -> backButton.setStyle(backHover));
@@ -163,9 +164,9 @@ public class StageSelectView {
         
         // Pure CSS styling for play button with preserved font family
         String playFamily = fontManager.getFont(18).getFamily();
-        String playBase = "-fx-background-color: #34495e; -fx-text-fill: white; -fx-padding: 8px 24px; -fx-background-radius: 8; -fx-border-color: transparent; -fx-cursor: hand; " +
+        String playBase = "-fx-background-color: #447E70; -fx-text-fill: white; -fx-padding: 8px 24px; -fx-background-radius: 8; -fx-border-color: transparent; -fx-cursor: hand; " +
             "-fx-font-family: '" + playFamily + "'; -fx-font-size: 18px;";
-        String playHover = "-fx-background-color: #3d566e; -fx-text-fill: white; -fx-padding: 8px 24px; -fx-background-radius: 8; -fx-border-color: transparent; -fx-cursor: hand; " +
+        String playHover = "-fx-background-color: #2a4b44ff; -fx-text-fill: white; -fx-padding: 8px 24px; -fx-background-radius: 8; -fx-border-color: transparent; -fx-cursor: hand; " +
             "-fx-font-family: '" + playFamily + "'; -fx-font-size: 18px;";
         playButton.setStyle(playBase);
         playButton.setOnMouseEntered(e -> playButton.setStyle(playHover));
