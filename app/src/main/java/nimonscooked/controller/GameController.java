@@ -11,9 +11,8 @@ import nimonscooked.model.Direction;
 import nimonscooked.model.Game;
 import nimonscooked.model.StageStatus;
 import nimonscooked.util.GameConfig;
-import nimonscooked.view.HowToPlayView;
-import nimonscooked.view.MenuView;
-import javafx.scene.Scene;
+import nimonscooked.view.AudioManager;
+import nimonscooked.view.GameView;
 
 public class GameController {
     private Game game;

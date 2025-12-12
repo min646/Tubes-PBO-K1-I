@@ -55,8 +55,6 @@ public class MenuView {
         
         imageManager.applyButtonImages(button, "button-normal.png", "button-hover.png");
         
-        button.setStyle(button.getStyle() + "-fx-text-fill: white;");
-        
         return button;
     }
     

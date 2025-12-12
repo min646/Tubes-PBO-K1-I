@@ -1,9 +1,11 @@
 package nimonscooked.model.item;
 
+import nimonscooked.exception.InvalidInteractionException;
+
 /**
-Class untuk bahan masakan
-Implements Preparable karena bisa diproses (potong/masak)
-*/
+ * Class untuk bahan masakan
+ * Implements Preparable karena bisa diproses (potong/masak)
+ */
 
 public class Ingredient extends Item implements Preparable {
     private IngredientType type;

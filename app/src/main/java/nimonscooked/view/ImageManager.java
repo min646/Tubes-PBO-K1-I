@@ -136,7 +136,7 @@ public class ImageManager {
         } else {
             // Fallback to simple style
             button.setStyle(
-                "-fx-background-color: #3498db; " +
+                "-fx-background-color: #34495e; " +
                 "-fx-text-fill: white; " +
                 "-fx-cursor: hand;"
             );
@@ -181,7 +181,13 @@ public class ImageManager {
             )
         );
         button.setBackground(new Background(bgImage));
-        button.setStyle("-fx-cursor: hand; -fx-border-width: 0; -fx-background-insets: 0;");
+        button.setStyle(
+            "-fx-cursor: hand; " +
+            "-fx-border-width: 0; " +
+            "-fx-background-insets: 0; " +
+            "-fx-text-fill: white; " +
+            "-fx-font-weight: bold;"
+        );
     }
     
     

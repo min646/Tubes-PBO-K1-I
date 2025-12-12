@@ -86,3 +86,4 @@ public class Plate extends KitchenUtensil {
         if (dishOnPlate != null) return "Plate with " + dishOnPlate.getDisplayInfo();
         return "Clean Plate";
     }
+}

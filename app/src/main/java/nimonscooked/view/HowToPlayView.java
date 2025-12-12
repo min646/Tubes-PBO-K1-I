@@ -124,7 +124,7 @@ public class HowToPlayView {
         prevButton.setFont(fontManager.getFont(18));
         prevButton.setPrefSize(120, 45);
         imageManager.applyButtonImages(prevButton, "button-prev-normal.png", "button-prev-hover.png");
-        prevButton.setStyle(prevButton.getStyle() + "-fx-text-fill: white;");
+
         prevButton.setOnAction(e -> previousSection());
         
         // Page indicator
@@ -139,7 +139,7 @@ public class HowToPlayView {
         nextButton.setFont(fontManager.getFont(18));
         nextButton.setPrefSize(120, 45);
         imageManager.applyButtonImages(nextButton, "button-next-normal.png", "button-next-hover.png");
-        nextButton.setStyle(nextButton.getStyle() + "-fx-text-fill: white;");
+
         nextButton.setOnAction(e -> nextSection());
         
         navBar.getChildren().addAll(prevButton, pageIndicator, nextButton);
@@ -156,7 +156,7 @@ public class HowToPlayView {
         backButton.setFont(fontManager.getFont(20));
         backButton.setPrefSize(250, 50);
         imageManager.applyButtonImages(backButton, "button-back-normal.png", "button-back-hover.png");
-        backButton.setStyle(backButton.getStyle() + "-fx-text-fill: white;");
+
         
         bottomBar.getChildren().add(backButton);
         return bottomBar;

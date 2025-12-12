@@ -8,12 +8,11 @@ import javafx.scene.paint.Color;
 import java.util.HashMap;
 import java.util.Map;
 
-/*
+
 import nimonscooked.model.Direction;
 import nimonscooked.model.TileType;
 import nimonscooked.model.item.Dish;
 import nimonscooked.model.item.IngredientState;
-*/
 import nimonscooked.util.GameConfig;
 
 public class SpriteManager {

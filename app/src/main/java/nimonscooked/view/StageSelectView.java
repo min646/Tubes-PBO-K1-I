@@ -92,7 +92,7 @@ public class StageSelectView {
         
         // Button images
         imageManager.applyButtonImages(backButton, "button-back-normal.png", "button-back-hover.png");
-        backButton.setStyle(backButton.getStyle() + "-fx-text-fill: white;");
+
         
         backButton.setOnAction(e -> {
             if (onBack != null) {
@@ -156,7 +156,7 @@ public class StageSelectView {
         
         // Apply button images
         imageManager.applyButtonImages(playButton, "button-play-normal.png", "button-play-hover.png");
-        playButton.setStyle(playButton.getStyle() + "-fx-text-fill: white;");
+
         
         playButton.setOnAction(e -> {
             if (onStageSelect != null) {

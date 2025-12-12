@@ -22,7 +22,11 @@ public class MoveCommand implements Command {
     
     @Override
     public void execute() {
-        chef.move(direction, map);
+        try {
+            chef.move(direction, map);
+        } catch (InvalidMoveException e) {
+            System.err.println("Invalid move: " + e.getMessage());
+        }
     }
 }
 
