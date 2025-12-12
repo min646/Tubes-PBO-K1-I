@@ -5,10 +5,8 @@ import nimonscooked.model.Recipe;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
-Class untuk hidangan (hasil plating)
-Dish merupakan kumpulan ingredient yang sudah disatukan di piring
-*/
+// Class untuk hidangan (hasil plating)
+// Dish merupakan kumpulan ingredient yang sudah disatukan di piring
 
 public class Dish extends Item implements Preparable{
     private List<Preparable> components;  // ingredient yang ada di dish
@@ -25,8 +23,6 @@ public class Dish extends Item implements Preparable{
     public boolean addComponent(Preparable ingredient) {
         for (Preparable existing : components) {
             if (existing.getIngredientType().equals(ingredient.getIngredientType())) {
-                System.out.println("[DISH] Cannot add duplicate ingredient: " + 
-                    ingredient.getIngredientType());
                 return false;
             }
         }

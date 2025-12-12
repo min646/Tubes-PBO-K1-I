@@ -174,7 +174,7 @@ public class Game {
         map.setTile(9, 9, new Tile(new Position(9, 9), TileType.STATION));
         map.addStation(new AssemblyStation(new Position(9, 9)));
         
-        // Set spawn points V(8,2) and V(5,7)
+        // set spawn point V(8,2) dan V(5,7)
         List<Position> spawnPoints = new ArrayList<>();
         spawnPoints.add(new Position(8, 2));
         spawnPoints.add(new Position(5, 7));
@@ -197,7 +197,7 @@ public class Game {
     
     public void exitToMenu() {
         if (currentStage != null) {
-            // Determine final status based on score and stage status
+            // tentukan final status berdasar score dan stage status
             StageStatus finalStatus = currentStage.getStatus();
             
             // If stage is still IN_PROGRESS or completed, check if score meets target

@@ -2,9 +2,7 @@ package nimonscooked.model;
 
 import java.util.Objects;
 
-/**
- * Value Object representing a position on the grid
- */
+// Value object untuk represent posisi di grid
 public class Position {
     private final int x;
     private final int y;
@@ -22,20 +20,16 @@ public class Position {
         return y;
     }
     
-    /**
-     * Check if this position is adjacent to another
-     */
+    // Cek apakah posisi ini adjacent dengan yang lain
     public boolean isAdjacent(Position other) {
         int dx = Math.abs(this.x - other.x);
         int dy = Math.abs(this.y - other.y);
         
-        // Adjacent means exactly 1 tile away (not diagonal)
+        // Adjacent = 1 tile away (bukan diagonal)
         return (dx == 1 && dy == 0) || (dx == 0 && dy == 1);
     }
     
-    /**
-     * Get position adjacent in a direction
-     */
+    // Dapatkan posisi adjacent ke arah tertentu
     public Position getAdjacentPosition(Direction dir) {
         return new Position(x + dir.getDx(), y + dir.getDy());
     }

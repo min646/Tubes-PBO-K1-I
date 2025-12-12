@@ -91,12 +91,10 @@ public class StageSelectView {
         backButton.setFont(fontManager.getFont(20));
         backButton.setPrefSize(200, 50);
         
-        // Pure CSS styling for button (keep background image for the view) with preserved font family
+        // styling CSS murni dengan font family yang konsisten
         String backFamily = fontManager.getFont(20).getFamily();
-        String backBase = "-fx-background-color: #34495e; -fx-text-fill: white; -fx-padding: 10px 30px; -fx-background-radius: 8; -fx-border-color: transparent; -fx-cursor: hand; " +
-            "-fx-font-family: '" + backFamily + "'; -fx-font-size: 20px;";
-        String backHover = "-fx-background-color: #293b4dff; -fx-text-fill: white; -fx-padding: 10px 30px; -fx-background-radius: 8; -fx-border-color: transparent; -fx-cursor: hand; " +
-            "-fx-font-family: '" + backFamily + "'; -fx-font-size: 20px;";
+        String backBase = "-fx-background-color: #34495e; -fx-text-fill: white; -fx-padding: 10px 30px; -fx-background-radius: 8; -fx-border-color: transparent; -fx-cursor: hand; " +"-fx-font-family: '" + backFamily + "'; -fx-font-size: 20px;";
+        String backHover = "-fx-background-color: #293b4dff; -fx-text-fill: white; -fx-padding: 10px 30px; -fx-background-radius: 8; -fx-border-color: transparent; -fx-cursor: hand; " +"-fx-font-family: '" + backFamily + "'; -fx-font-size: 20px;";
         backButton.setStyle(backBase);
         backButton.setOnMouseEntered(e -> backButton.setStyle(backHover));
         backButton.setOnMouseExited(e -> backButton.setStyle(backBase));
@@ -157,17 +155,15 @@ public class StageSelectView {
         
         infoBox.getChildren().addAll(targetLabel, timeLabel, descLabel);
         
-        // Play button with image
+        // tombol play dengan gambar
         Button playButton = new Button("PLAY");
         playButton.setFont(fontManager.getFont(18));
         playButton.setPrefSize(120, 40);
         
-        // Pure CSS styling for play button with preserved font family
+        // styling CSS murni button play
         String playFamily = fontManager.getFont(18).getFamily();
-        String playBase = "-fx-background-color: #447E70; -fx-text-fill: white; -fx-padding: 8px 24px; -fx-background-radius: 8; -fx-border-color: transparent; -fx-cursor: hand; " +
-            "-fx-font-family: '" + playFamily + "'; -fx-font-size: 18px;";
-        String playHover = "-fx-background-color: #2a4b44ff; -fx-text-fill: white; -fx-padding: 8px 24px; -fx-background-radius: 8; -fx-border-color: transparent; -fx-cursor: hand; " +
-            "-fx-font-family: '" + playFamily + "'; -fx-font-size: 18px;";
+        String playBase = "-fx-background-color: #447E70; -fx-text-fill: white; -fx-padding: 8px 24px; -fx-background-radius: 8; -fx-border-color: transparent; -fx-cursor: hand; " +"-fx-font-family: '" + playFamily + "'; -fx-font-size: 18px;";
+        String playHover = "-fx-background-color: #2a4b44ff; -fx-text-fill: white; -fx-padding: 8px 24px; -fx-background-radius: 8; -fx-border-color: transparent; -fx-cursor: hand; " +"-fx-font-family: '" + playFamily + "'; -fx-font-size: 18px;";
         playButton.setStyle(playBase);
         playButton.setOnMouseEntered(e -> playButton.setStyle(playHover));
         playButton.setOnMouseExited(e -> playButton.setStyle(playBase));

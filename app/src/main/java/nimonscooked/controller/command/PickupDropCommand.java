@@ -9,9 +9,7 @@ import nimonscooked.model.item.Ingredient;
 import nimonscooked.model.item.Item;
 import nimonscooked.model.item.Plate;
 
-/**
- * Command for picking up or dropping items
- */
+// command untuk pickup atau drop item
 public class PickupDropCommand implements Command {
     private Chef chef;
     private Stage stage;
@@ -57,7 +55,6 @@ public class PickupDropCommand implements Command {
                 }
             } else if (chef.hasItem() && targetTile.hasItem()) {
                 // Better error message when tile is occupied
-                System.out.println("Cannot place item - floor tile is occupied");
             }
         } catch (IllegalStateException e) {
             // Handle floor placement errors gracefully
@@ -69,12 +66,12 @@ public class PickupDropCommand implements Command {
     
     private boolean canAutoPlate(Item floorItem) {
         // Allow pick-up attempt even when holding something if
-        // it can merge with the held item (plate or utensil).
+        // bisa merge dengan item yang dipegang (piring atau peralatan)
         if (floorItem == null || !chef.hasItem()) return false;
 
         Item held = chef.getInventory();
 
-        // Case 1: Holding a clean, empty plate and floor item is platable
+        // kasus 1: pegang piring bersih kosong dan item lantai bisa di-plate
         if (held instanceof Plate) {
             Plate plate = (Plate) held;
             if (!plate.canPlate()) return false;
@@ -92,7 +89,7 @@ public class PickupDropCommand implements Command {
             return false;
         }
 
-        // Note: Generic utensil (pot/pan) merging removed for this game
+        // catatan: generic utensil (pot/pan) merging dihapus untuk game ini
 
         // Otherwise, do not allow combined pickup
         return false;

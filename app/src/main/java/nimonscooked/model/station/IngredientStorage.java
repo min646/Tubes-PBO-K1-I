@@ -32,8 +32,6 @@ public class IngredientStorage extends Station {
             if (!(chefItem instanceof Plate) && !(stationItem instanceof Ingredient)) {
                 chef.setInventory(stationItem);
                 heldItem = chefItem;
-                System.out.println("[INGREDIENT_STORAGE] Swap: Chef gave " + chefItem.getName() + 
-                    ", took " + stationItem.getName());
                 return;
             }
             
@@ -52,7 +50,7 @@ public class IngredientStorage extends Station {
         if (chef.hasItem() && heldItem == null) {
             Item item = chef.getInventory();
             
-            // Allow placing ingredients, dishes, or plates
+            // boleh letakkan bahan, hidangan, atau piring
             if (item instanceof Ingredient || item instanceof Dish || item instanceof Plate) {
                 placeItem(item);
                 chef.setInventory(null);
@@ -81,59 +79,59 @@ public class IngredientStorage extends Station {
             Ingredient ing = (Ingredient) stationItem;
             
             if (plate.canPlate()) {
-                // Create new dish with ingredient
+                // buat hidangan baru dengan bahan
                 Dish dish = new Dish();
                 dish.addComponent(ing);
                 plate.placeDish(dish);
                 
                 // HASIL: Piring+dish DILETAKKAN DI STATION (chef tidak memegang lagi)
-                heldItem = plate; // Place plate with dish at station
+                heldItem = plate; // letakkan piring dengan hidangan di station
                 chef.setInventory(null);
                 return;
             } else if (plate.hasDish()) {
-                // Add ingredient to existing dish on plate
+                // tambah bahan ke hidangan di piring
                 Dish dish = plate.getDish();
                 if (!dish.isComplete()) {
                     dish.addComponent(ing);
-                    heldItem = null; // Remove ingredient from station
+                    heldItem = null; // ambil bahan dari station
                     return;
                 }
             }
         }
         
-        // KONDISI 2: Ingredient in hand + Plate at station
+        // kondisi 2: bahan di tangan + piring di station
         if (chefItem instanceof Ingredient && stationItem instanceof Plate) {
             Ingredient ing = (Ingredient) chefItem;
             Plate plate = (Plate) stationItem;
             
-            // Case A: Plate is empty (create new dish)
+            // kasus a: piring kosong (buat hidangan baru)
             if (plate.canPlate()) {
                 Dish dish = new Dish();
                 dish.addComponent(ing);
                 plate.placeDish(dish);
-                chef.setInventory(null); // Remove ingredient from chef
+                chef.setInventory(null); // ambil bahan dari chef
                 return;
             }
             
-            // Case B: Plate already has incomplete dish (add to dish)
+            // kasus b: piring punya hidangan belum lengkap (tambah ke hidangan)
             if (plate.hasDish()) {
                 Dish dish = plate.getDish();
                 if (!dish.isComplete()) {
                     dish.addComponent(ing);
-                    chef.setInventory(null); // Remove ingredient from chef
+                    chef.setInventory(null); // ambil bahan dari chef
                     return;
                 }
             }
         }
         
-        // Remove utensil-based assembly
+        // hapus assembly berbasis peralatan
         
         // ========== Other Assembly Operations ==========
         
-        // Remove direct ingredient addition or dish plate legacy beyond plate-only rules
+        // hapus penambahan langsung atau legacy piring di luar aturan piring saja
     }
     
-    // Removed legacy plate/dish bidirectional combination beyond plate-only rules
+    // dihapus legacy kombinasi piring/hidangan dua arah di luar aturan piring saja
     
     public Ingredient createIngredient() {
         // Factory Pattern: Create ingredient based on type
@@ -142,7 +140,7 @@ public class IngredientStorage extends Station {
     
     @Override
     public boolean canInteract(Chef chef) {
-        return true; // Always can interact
+        return true; // selalu bisa interaksi
     }
     
     public String getIngredientType() {

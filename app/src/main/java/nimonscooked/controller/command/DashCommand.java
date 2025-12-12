@@ -11,10 +11,8 @@ import nimonscooked.model.Position;
 import nimonscooked.model.Stage;
 import nimonscooked.util.GameConfig;
 
-/**
- * Bonus: Dash command
- * Allows the active chef to dash forward multiple tiles with cooldown.
- */
+// Bonus: Dash command
+// izinkan chef aktif dash maju beberapa tile dengan cooldown
 public class DashCommand implements Command {
     private final Stage stage;
     private final Chef chef;
@@ -40,8 +38,6 @@ public class DashCommand implements Command {
         long last = lastDashTime.getOrDefault(chef.getId(), 0L);
         long cooldown = GameConfig.DASH_COOLDOWN_MS;
         if (now - last < cooldown) {
-            long remaining = cooldown - (now - last);
-            System.out.println("[DASH] On cooldown: " + remaining + "ms remaining");
             return; // ignore dash if still cooling down
         }
         
@@ -52,7 +48,7 @@ public class DashCommand implements Command {
         Position current = chef.getPosition();
         for (int i = 0; i < maxSteps; i++) {
             Position next = current.getAdjacentPosition(direction);
-            // Stop if out of bounds or not walkable
+            // berhenti jika out of bounds atau tidak walkable
             if (!map.isValidPosition(next) || !chef.canMove(next, map)) {
                 break;
             }
@@ -61,7 +57,6 @@ public class DashCommand implements Command {
         }
         
         if (stepsTaken == 0) {
-            System.out.println("[DASH] No valid tiles ahead");
             return;
         }
         

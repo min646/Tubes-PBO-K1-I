@@ -60,14 +60,12 @@ public class ServingCounter extends Station {
         
         serve(dish, stage);
         
-        // Chef no longer holds the plate
+        // chef tidak lagi memegang piring
         chef.setInventory(null);
         
         // Per SPEK: "Kembalikan piring ke bagian paling atas dari Plate Storage 
         // dengan kondisi kotor 10 detik setelah dish disajikan"
         scheduleDirtyPlateReturn(plate);
-        
-        System.out.println("[SERVING] Dish served, plate will return in 10 seconds");
     }
     
     private void scheduleDirtyPlateReturn(Plate plate) {
@@ -77,7 +75,6 @@ public class ServingCounter extends Station {
                 plate.makeDirty();
                 PlateStorage plateStorage = findPlateStorage(stage.getMap());
                 plateStorage.returnDirtyPlate(plate);
-                System.out.println("[SERVING] Dirty plate returned to PlateStorage after 10s");
             } catch (Exception e) {
                 System.err.println("[SERVING] Error returning dirty plate: " + e.getMessage());
             }
@@ -96,13 +93,11 @@ public class ServingCounter extends Station {
         
         if (matched) {
             // Order completed successfully
-            System.out.println("[ORDER] Completed: " + dish.getDisplayInfo());
             stage.notifyObservers("ORDER_COMPLETED");
         } else {
             // Ref Spek: "Jika tidak ada yang cocok, berikan penalti"
-            System.out.println("[ORDER] Failed: Wrong dish - Penalty applied");
             // Deduct penalty score
-            int penalty = 50; // Base penalty for wrong order
+            int penalty = 50; // base penalty untuk order salah
             stage.addScore(-penalty);
             stage.handleFailedOrder(null);
             stage.notifyObservers("ORDER_FAILED");

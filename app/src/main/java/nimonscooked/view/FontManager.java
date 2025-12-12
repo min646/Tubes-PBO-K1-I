@@ -28,7 +28,6 @@ public class FontManager {
             titleFont = Font.loadFont(getClass().getResourceAsStream("/font/game-font.ttf"), 48);
             bodyFont = Font.loadFont(getClass().getResourceAsStream("/font/game-font.ttf"), 24);
             customFamily = customFont.getFamily();
-            System.out.println("[FONT] Custom font loaded successfully: " + customFamily);
         } catch (Exception e) {
             System.err.println("[FONT] Error loading font: " + e.getMessage());
         }

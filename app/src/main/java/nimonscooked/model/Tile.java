@@ -1,9 +1,8 @@
 package nimonscooked.model;
 
 import nimonscooked.model.item.Item;
-/**
- * Represents a single cell in the map grid.
- */
+
+// Represent satu cell di map grid
 public class Tile {
     private Position position;
     private TileType type;
@@ -15,10 +14,8 @@ public class Tile {
         this.itemOnTile = null;
     }
     
-    /**
-     * Check if this tile can be walked on
-     * Ref Spek: "Chef tidak dapat bergerak ke petak berisi dinding atau station"
-     */
+    // Cek apakah tile bisa dilalui chef
+    // Ref Spek: "Chef tidak dapat bergerak ke petak berisi dinding atau station"
     public boolean isWalkable() {
         switch (type) {
             case FLOOR:
@@ -32,9 +29,7 @@ public class Tile {
         }
     }
     
-    /**
-     * Place item on this tile
-     */
+    // Letakkan item di tile
     public void placeItem(Item item) {
         if (!isWalkable()) {
             throw new IllegalStateException("Cannot place item on non-walkable tile");
@@ -46,9 +41,7 @@ public class Tile {
         this.itemOnTile = item;
     }
     
-    /**
-     * Remove item from this tile
-     */
+    // Ambil item dari tile
     public Item removeItem() {
         Item item = this.itemOnTile;
         this.itemOnTile = null;

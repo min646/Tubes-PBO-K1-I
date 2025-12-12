@@ -13,11 +13,7 @@ import nimonscooked.model.item.Plate;
 import nimonscooked.model.station.WashingStorage;
 import nimonscooked.util.GameConfig;
 
-/**
- * WashingStation - Tempat mencuci piring kotor
- * Setelah selesai mencuci (3 detik), piring bersih otomatis dikirim ke WashingStorage
- * CONCURRENCY: Washing dijalankan di thread terpisah (bukan game loop)
- */
+// Tempat mencuci piring kotor - hasil cucian otomatis dikirim ke storage
 public class WashingStation extends Station {
     private Queue<Plate> dirtyQueue;
     private boolean isWashing;
@@ -36,17 +32,14 @@ public class WashingStation extends Station {
         this.washingThread = null;
     }
     
-    /**
-     * Link ke WashingStorage untuk mengirim hasil cucian
-     */
+    // Tentukan tujuan storage untuk kirim piring bersih
     public void setTargetStorage(WashingStorage storage) {
         this.targetStorage = storage;
     }
     
     @Override
     public void interact(Chef chef) {
-        // Per SPEK: WashingStation hanya untuk taruh dirty plate, bukan ambil clean plate
-        // Clean plate diambil di WashingStorage
+        // Hanya untuk nurunin piring kotor, ambil piring bersih di tempat piring bersih
         
         // Chef taruh dirty plate
         if (chef.hasItem()) {
@@ -120,7 +113,6 @@ public class WashingStation extends Station {
                     completeWashing();
                 });
             } catch (InterruptedException e) {
-                System.out.println("[WASHING] Washing thread interrupted");
                 Thread.currentThread().interrupt();
             }
         });
@@ -134,13 +126,11 @@ public class WashingStation extends Station {
         if (plate != null) {
             plate.clean();
             
-            // PERUBAHAN UTAMA: Kirim ke WashingStorage, bukan simpan di cleanQueue
+            // Kirim hasil cucian ke storage piring bersih
             if (targetStorage != null && !targetStorage.isFull()) {
                 targetStorage.receivePlate(plate);
-                System.out.println("[WASHING] Clean plate sent to Utensil Rack");
             } else {
-                // Fallback jika storage penuh atau tidak ada
-                System.out.println("[WASHING] WARNING: Utensil Rack full or not linked! Plate lost.");
+                // fallback jika storage penuh atau tidak ada
             }
         }
         
@@ -149,7 +139,7 @@ public class WashingStation extends Station {
         isWashing = false;
         usingChef = null; // Unfreeze chef
         
-        // Auto-start next wash if there are more dirty plates
+        // auto-start pencucian berikutnya jika masih ada piring kotor
         if (!dirtyQueue.isEmpty() && previousChef != null) {
             startWashing(previousChef);
         }
@@ -173,8 +163,7 @@ public class WashingStation extends Station {
     public Chef getUsingChef() { return usingChef; }
     
     public int getProgress() {
-        // Return actual washing progress yang diupdate oleh thread loop (0-100)
-        // Ini dipanggil setiap frame oleh render untuk smooth progress bar animation
+        // Progress cucian dari 0-100, diupdate setiap frame
         return washingProgress;
     }
 }

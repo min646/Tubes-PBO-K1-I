@@ -1,7 +1,5 @@
 
-/**
- * Command for chef movement
- */
+// command untuk chef movement
 package nimonscooked.controller.command;
 
 import nimonscooked.exception.InvalidMoveException;

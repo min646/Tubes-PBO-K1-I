@@ -1,8 +1,6 @@
 package nimonscooked.model.item;
 
-/**
-Berbagai bahan yang ada di map D 
-*/
+// Berbagai bahan yang ada di map D
 
 public enum IngredientType {
     ADONAN("Adonan", true, true),

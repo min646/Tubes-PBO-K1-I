@@ -5,10 +5,8 @@ import javafx.scene.Scene;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 
-/**
- * Main View Container - MVC Pattern
- * Manages switching between different views
- */
+// Main View Container - MVC Pattern
+// Manages switching between different views
 public class GameView {
     private Scene scene;
     private Stage primaryStage;
@@ -20,7 +18,7 @@ public class GameView {
     public void initialize(Stage primaryStage) {
         this.primaryStage = primaryStage;
         this.rootContainer = new StackPane();
-        this.rootContainer.setStyle("-fx-background-color: black;"); // Black background instead of white
+        this.rootContainer.setStyle("-fx-background-color: black;"); // background item hitam
         
         // Create scene
         scene = new Scene(rootContainer, 1200, 700);
@@ -43,7 +41,7 @@ public class GameView {
         rootContainer.getChildren().clear();
         rootContainer.getChildren().add(stageView.getRoot());
         
-        // Request focus for immediate keyboard input
+        // request fokus untuk input keyboard langsung
         Platform.runLater(() -> {
             rootContainer.requestFocus();
             scene.getRoot().requestFocus();

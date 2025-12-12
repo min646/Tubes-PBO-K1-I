@@ -47,7 +47,7 @@ import nimonscooked.util.Observer;
 
 public class StageView implements Observer {
     private BorderPane root;
-    private StackPane wrapper; // Wrapper to hold root + overlays
+    private StackPane wrapper; // pembungkus untuk root + overlays
     private Canvas gameCanvas;
     private VBox orderPanel;
     private HBox scorePanel;
@@ -57,7 +57,6 @@ public class StageView implements Observer {
     private SpriteManager spriteManager;
     private StackPane pauseOverlay;
     private final FontManager fontManager = FontManager.getInstance();
-    private final ImageManager imageManager = ImageManager.getInstance();
     private Runnable onMenuAction;
     
     private int tileSize;
@@ -85,17 +84,17 @@ public class StageView implements Observer {
         stage.addObserver(this);
     }
 
-    // Allow controller to set menu action
+    // izinkan controller set aksi menu
     public void setOnMenuAction(Runnable onMenuAction) {
         this.onMenuAction = onMenuAction;
     }
     
     private void setupUI() {
         root = new BorderPane();
-        // Set background behind the map canvas
-        root.setStyle("-fx-background-color: #182531ff; -fx-padding: 0;"); // Remove gaps
+        // set background di belakang map canvas
+        root.setStyle("-fx-background-color: #182531ff; -fx-padding: 0;"); // hapus celah
         
-        // Create wrapper to hold root + overlays
+        // buat pembungkus untuk root + overlays
         wrapper = new StackPane();
         wrapper.getChildren().add(root);
         
@@ -110,12 +109,12 @@ public class StageView implements Observer {
         
         HBox topBar = new HBox(20);
         topBar.setPadding(new Insets(10));
-        // Set background for the entire top bar area behind score/chef panels
+        // set background untuk keseluruhan top bar area
         topBar.setStyle("-fx-background-color: #34495e;");
         
         scorePanel = new HBox();
         chefPanel = new HBox();
-        // Match orderBox styling for consistency
+        // cocokkan styling dengan orderBox
         scorePanel.setStyle("-fx-background-color: #447e70; -fx-padding: 10; -fx-border-color: #ecf0f1; -fx-border-width: 2; -fx-background-radius: 6;");
         chefPanel.setStyle("-fx-background-color: #447e70; -fx-padding: 10; -fx-border-color: #ecf0f1; -fx-border-width: 2; -fx-background-radius: 6;");
         scorePanel.setSpacing(10);
@@ -124,7 +123,7 @@ public class StageView implements Observer {
         topBar.getChildren().addAll(scorePanel, chefPanel);
         root.setTop(topBar);
         
-        // Request focus on canvas for immediate keyboard input
+        // request fokus canvas untuk input keyboard langsung
         Platform.runLater(() -> {
             gameCanvas.requestFocus();
         });
@@ -134,7 +133,7 @@ public class StageView implements Observer {
         // Clear canvas
         gc.clearRect(0, 0, gameCanvas.getWidth(), gameCanvas.getHeight());
         
-        // Draw in layers (back to front)
+        // gambar dengan layer (belakang ke depan)
         drawMap(stageModel.getMap());
         drawStations(stageModel.getMap().getAllStations());
         drawItems();
@@ -155,7 +154,7 @@ public class StageView implements Observer {
         int screenY = toScreenY(gridY);
         
         Image sprite = spriteManager.getTileSprite(type);
-        gc.setImageSmoothing(false); // CRITICAL: Disable smoothing for pixel art
+        gc.setImageSmoothing(false); // KRITIS: matikan smoothing untuk pixel art
         gc.drawImage(sprite, screenX, screenY, tileSize, tileSize);
     }
     
@@ -165,36 +164,36 @@ public class StageView implements Observer {
             int screenX = toScreenX(pos.getX());
             int screenY = toScreenY(pos.getY());
             
-            // Draw station sprite
+            // gambar sprite station
             Image sprite = spriteManager.getStationSprite(station.getStationType());
-            gc.setImageSmoothing(false); // CRITICAL: Disable smoothing for pixel art
+            gc.setImageSmoothing(false); // KRITIS: matikan smoothing untuk pixel art
             gc.drawImage(sprite, screenX, screenY, tileSize, tileSize);
             
-            // Draw item on station (positioned at 2/3 from top)
+            // gambar item di station (posisi 2/3 dari atas)
             if (station.hasItem()) {
                 drawItemOnStation(station.getItem(), screenX, screenY);
             }
             
-            // Draw ingredient preview for IngredientStorage
+            // gambar preview bahan untuk IngredientStorage
             if (station instanceof IngredientStorage) {
                 drawIngredientStoragePreview((IngredientStorage) station, screenX, screenY);
             }
             
-            // Draw dirty plate indicator for PlateStorage
+            // gambar indikator piring kotor untuk PlateStorage
             if (station instanceof PlateStorage) {
                 drawPlateStorageInfo((PlateStorage) station, screenX, screenY);
             }
             
-            // Draw clean plate stack for WashingStorage
+            // gambar tumpukan piring bersih untuk WashingStorage
             if (station instanceof WashingStorage) {
                 drawWashingStorageInfo((WashingStorage) station, screenX, screenY);
             }
             
-            // Draw progress bars
+            // gambar progress bars
             if (station instanceof CuttingStation) {
                 CuttingStation cs = (CuttingStation) station;
                 if (cs.isCutting()) {
-                    // Draw bar BELOW tile for visibility
+                    // gambar bar BAWAH tile agar terlihat
                     drawProgressBar(screenX, screenY + tileSize - 14, cs.getProgress(), Color.ORANGE);
                 }
             } else if (station instanceof CookingStation) {
@@ -203,7 +202,7 @@ public class StageView implements Observer {
                     int cookProgress = cs.getProgress();
                     int burnProgress = cs.getBurnProgress();
                     
-                    // Show cook progress (0-100% in 12s) with RED color
+                    // tampilkan progress memasak (0-100% dalam 12s) warna MERAH
                     drawProgressBar(screenX, screenY, cookProgress, Color.RED);
                     // Burn bar muncul di bawah bar utama agar tidak keluar canvas atas
                     if (burnProgress > 0) {
@@ -229,22 +228,22 @@ public class StageView implements Observer {
     }
     
     private void drawChef(Chef chef, int screenX, int screenY) {
-        // Draw chef sprite
+        // gambar sprite chef
         Image sprite = spriteManager.getChefSprite(chef.getId(), chef.getDirection());
-        gc.setImageSmoothing(false);
+        gc.setImageSmoothing(false); // KRITIS: matikan smoothing untuk pixel art
         gc.drawImage(sprite, screenX, screenY, tileSize, tileSize);
         
-        // Highlight active chef with thicker border
+        // highlight chef aktif dengan border tebal
         if (chef.isActive()) {
             gc.setStroke(Color.YELLOW);
             gc.setLineWidth(4);
             gc.strokeRect(screenX + 2, screenY + 2, tileSize - 4, tileSize - 4);
             
-            // Draw direction indicator (arrow)
+            // gambar indikator arah (panah)
             drawDirectionArrow(screenX, screenY, chef.getDirection());
         }
         
-        // Draw item in hand (above chef)
+        // gambar item di tangan (di atas chef)
         if (chef.hasItem()) {
             drawItem(chef.getInventory(), screenX, screenY - tileSize/2);
         }
@@ -289,7 +288,7 @@ public class StageView implements Observer {
     }
     
     private void drawItems() {
-        // Draw items on floor tiles
+        // gambar item di lantai tile
         Map map = stageModel.getMap();
         for (int y = 0; y < map.getHeight(); y++) {
             for (int x = 0; x < map.getWidth(); x++) {
@@ -345,7 +344,7 @@ public class StageView implements Observer {
                         int itemSize = (int)(tileSize * itemScale);
                         int offsetX = (tileSize - itemSize) / 2;  // Always center horizontally
                         int offsetY = (int)((tileSize - itemSize) * normalizedY);
-                        // Draw pizza slightly higher on the plate
+                        // gambar pizza sedikit lebih tinggi di piring
                         gc.drawImage(dishSprite, screenX + offsetX, screenY + offsetY - 5, itemSize, itemSize);
                     }
                 } else {
@@ -408,7 +407,7 @@ public class StageView implements Observer {
             Image cleanSprite = spriteManager.getScaledSprite("plate_clean");
             if (cleanSprite != null) {
                 int platesToShow = Math.min(cleanCount, 5);
-                // Draw from bottom up: first plate (i=0) at base, others stack above
+                // gambar dari bawah ke atas: piring pertama (i=0) di base, lainnya tumpuk
                 for (int i = 0; i < platesToShow; i++) {
                     int offsetX = screenX + baseOffsetX;
                     int offsetY = baseY - (i * stackOffset); // Negative = upward
@@ -543,7 +542,7 @@ public class StageView implements Observer {
             recipeLabel.setFont(fontManager.getFont(14));
             recipeLabel.setStyle("-fx-text-fill: #ecf0f1;");
             
-            // Per SPEK: Show remaining time for each order
+            // per spek: tampilkan sisa waktu untuk setiap order
             int remainingTime = order.getRemainingTime();
             String timeColor = remainingTime < 15 ? "#e74c3c" : "#3498db"; // Red if < 15s
             Label timeLabel = new Label("Time: " + remainingTime + "s");

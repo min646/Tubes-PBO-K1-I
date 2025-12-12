@@ -1,8 +1,6 @@
 package nimonscooked.model.item;
 
-/**
-State dari ingredient mulai dari kondisi mentah hingga gosong
-*/
+// State dari ingredient mulai dari kondisi mentah hingga gosong
 
 public enum IngredientState {
     RAW("Raw"),           // masih mentah

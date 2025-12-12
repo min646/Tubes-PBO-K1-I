@@ -33,7 +33,6 @@ public class AudioManager {
             
             URL resource = getClass().getResource("/audio/music/" + musicName);
             if (resource == null) {
-                System.err.println("[AUDIO] Music file not found: " + musicName);
                 return;
             }
             
@@ -43,8 +42,6 @@ public class AudioManager {
             musicPlayer.setCycleCount(MediaPlayer.INDEFINITE); 
             // Loop
             musicPlayer.play();
-            
-            System.out.println("[AUDIO] Playing music: " + musicName);
         } catch (Exception e) {
             System.err.println("[AUDIO] Error playing music: " + e.getMessage());
         }
@@ -74,7 +71,6 @@ public class AudioManager {
             
             URL resource = getClass().getResource("/audio/sfx/" + sfxName);
             if (resource == null) {
-                System.err.println("[AUDIO] SFX file not found: " + sfxName);
                 return;
             }
             

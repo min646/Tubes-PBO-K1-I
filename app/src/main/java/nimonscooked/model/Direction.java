@@ -22,16 +22,12 @@ public enum Direction {
         return dy;
     }
     
-    /**
-     * Apply this direction to a position
-     */
+    // Apply direction ke posisi
     public Position apply(Position pos) {
         return new Position(pos.getX() + dx, pos.getY() + dy);
     }
     
-    /**
-     * Get opposite direction
-     */
+    // Dapatkan arah yang berlawanan
     public Direction opposite() {
         switch (this) {
             case UP: return DOWN;
@@ -42,9 +38,7 @@ public enum Direction {
         }
     }
     
-    /**
-     * Rotate clockwise
-     */
+    // Putar clockwise
     public Direction rotateClockwise() {
         switch (this) {
             case UP: return RIGHT;
@@ -55,9 +49,7 @@ public enum Direction {
         }
     }
     
-    /**
-     * Rotate counter-clockwise
-     */
+    // Putar counter-clockwise
     public Direction rotateCounterClockwise() {
         switch (this) {
             case UP: return LEFT;

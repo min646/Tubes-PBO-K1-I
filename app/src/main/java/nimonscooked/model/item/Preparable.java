@@ -1,8 +1,6 @@
 package nimonscooked.model.item;
 
-/**
-Interface untuk bahan yang bisa diproses
-*/
+// Interface untuk bahan yang bisa diproses
 
 public interface Preparable {
     // cek apakah bisa dipotong

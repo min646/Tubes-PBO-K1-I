@@ -1,8 +1,6 @@
-/**
- * Command for switching active chef
- * Ref Spek: "Pemain mengendalikan dua Chef dalam satu level, namun hanya
- * satu Chef yang aktif dan dapat digerakkan pada satu waktu"
- */
+// command untuk switch chef aktif
+// Ref Spek: "Pemain mengendalikan dua Chef dalam satu level, namun hanya
+// satu Chef yang aktif dan dapat digerakkan pada satu waktu"
 package nimonscooked.controller.command;
 
 import nimonscooked.model.Stage;

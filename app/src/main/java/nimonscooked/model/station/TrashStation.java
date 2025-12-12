@@ -34,7 +34,6 @@ public class TrashStation extends Station {
                 // Ubah status plate menjadi DIRTY (bekas pakai buang makanan)
                 plate.makeDirty();
                 // PENTING: Plate TETAP di inventory chef (sekarang kotor dan kosong)
-                System.out.println("[TRASH] Dish disposed, plate now dirty and remains in chef's hand");
             } 
             // Jika plate kosong/sudah kotor, tidak bisa dibuang
             else {
@@ -48,11 +47,9 @@ public class TrashStation extends Station {
             
             // IMPORTANT: Utensil TETAP di inventory chef (kosong)
             // DO NOT call chef.setInventory(null) here!
-            System.out.println("[TRASH] Kitchen utensil cleared, remains in inventory");
         } else {
             // Ingredient/Dish tanpa piring dibuang sepenuhnya
             chef.setInventory(null);
-            System.out.println("[TRASH] Item disposed");
         }
     }
     

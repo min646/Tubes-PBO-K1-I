@@ -1,8 +1,6 @@
 package nimonscooked.model;
 
-/**
- * Represents the result of a completed stage.
- */
+// representasi hasil stage yang sudah selesai
 public class StageResult {
     private String mapType;
     private int score;

@@ -15,7 +15,7 @@ import nimonscooked.util.GameConfig;
 
 // Oven.java
 public class Oven extends KitchenUtensil implements CookingDevice {
-    private Plate plateInOven; // Store plate with dish during cooking
+    private Plate plateInOven; // simpan piring dengan dish saat memasak
     
     public Oven(CookingStation station) {
         this.maxCapacity = GameConfig.OVEN_CAPACITY;
@@ -36,7 +36,7 @@ public class Oven extends KitchenUtensil implements CookingDevice {
     
     @Override
     public boolean canAccept(Item item) {
-        // New spec: Accept a Plate that has a Dish on it, regardless of ingredient count
+        // accept piring yang punya dish, terserah berapa bahan
         if (item instanceof Plate) {
             Plate plate = (Plate) item;
             return plate.hasDish();
@@ -51,7 +51,7 @@ public class Oven extends KitchenUtensil implements CookingDevice {
                 "Oven requires a plate with a dish"
             );
         }
-        // Store plate reference only (work with dish on plate directly)
+        // simpan referensi piring aja (kerjakan dish di piring langsung)
         this.plateInOven = (Plate) item;
     }
     
@@ -61,7 +61,7 @@ public class Oven extends KitchenUtensil implements CookingDevice {
             throw new InvalidInteractionException("Oven is empty");
         }
         
-        // Cooking started by CookingStation
+        // memasak diatur CookingStation
     }
     
     @Override
@@ -71,22 +71,15 @@ public class Oven extends KitchenUtensil implements CookingDevice {
     
     @Override
     public boolean isReady() {
-        // Check if dish is complete and all ingredients are cooked
+        // cek apakah dish lengkap dan semua bahan sudah matang
         if (plateInOven == null || !plateInOven.hasDish()) {
-            System.out.println("[OVEN] isReady: dishInOven is null");
             return false;
         }
         Dish dishInOven = plateInOven.getDish();
-        System.out.println("[OVEN] isReady check: dishInOven.isComplete()=" + dishInOven.isComplete());
-        for (Preparable p : dishInOven.getComponents()) {
-            System.out.println("  - " + p.getIngredientType() + " state: " + p.getState());
-        }
         
         boolean ready = dishInOven.isComplete() && 
                dishInOven.getComponents().stream()
                    .allMatch(p -> p.getState() == IngredientState.COOKED);
-        
-        System.out.println("[OVEN] isReady result: " + ready);
         return ready;
     }
     
@@ -99,7 +92,7 @@ public class Oven extends KitchenUtensil implements CookingDevice {
         if (plateInOven == null) {
             throw new InvalidInteractionException("Oven is empty");
         }
-        // Return the plate with dish (cooked or burned)
+        // return piring dengan dish (matang atau gosong)
         Plate plate = plateInOven;
         // Clear oven state
         plateInOven = null;

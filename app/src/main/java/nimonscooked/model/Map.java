@@ -5,10 +5,8 @@ import java.util.List;
 
 import nimonscooked.model.station.Station;
 
-/**
- * Represents the game map (grid 14x10)
- * Ref Spek: "Semua map dirancang dengan dimensi yang sama 14 x 10"
- */
+// representasi game map (grid 14x10)
+// Ref Spek: "Semua map dirancang dengan dimensi yang sama 14 x 10"
 public class Map {
     private int width;
     private int height;
@@ -26,9 +24,7 @@ public class Map {
         this.spawnPoints = new ArrayList<>();
     }
     
-    /**
-     * Get tile at position
-     */
+    // Get tile at position
     public Tile getTile(int x, int y) {
         if (!isValidPosition(x, y)) {
             return null;
@@ -40,19 +36,15 @@ public class Map {
         return getTile(pos.getX(), pos.getY());
     }
     
-    /**
-     * Set tile at position
-     */
+    // Set tile at position
     public void setTile(int x, int y, Tile tile) {
         if (isValidPosition(x, y)) {
             tiles[x][y] = tile;
         }
     }
     
-    /**
-     * Check if position is walkable
-     * Ref Spek: "Chef tidak dapat bergerak ke petak berisi dinding atau station"
-     */
+    // cek apakah posisi walkable
+// Ref Spek: "Chef tidak dapat bergerak ke petak berisi dinding atau station"
     public boolean isWalkable(Position pos) {
         if (!isValidPosition(pos)) {
             return false;
@@ -62,9 +54,7 @@ public class Map {
         return tile != null && tile.isWalkable();
     }
     
-    /**
-     * Get station at position
-     */
+    // Get station at position
     public Station getStationAt(Position pos) {
         for (Station station : stations) {
             if (station.getPosition().equals(pos)) {
@@ -74,9 +64,7 @@ public class Map {
         return null;
     }
     
-    /**
-     * Check if position is valid (within bounds)
-     */
+    // cek apakah posisi valid (dalam bounds)
     public boolean isValidPosition(Position pos) {
         return isValidPosition(pos.getX(), pos.getY());
     }
@@ -85,23 +73,17 @@ public class Map {
         return x >= 0 && x < width && y >= 0 && y < height;
     }
     
-    /**
-     * Add station to map
-     */
+    // Add station to map
     public void addStation(Station station) {
         stations.add(station);
     }
     
-    /**
-     * Get all stations
-     */
+    // Get all stations
     public List<Station> getAllStations() {
         return new ArrayList<>(stations);
     }
     
-    /**
-     * Set spawn points for chefs
-     */
+    // set spawn point untuk chef
     public void setSpawnPoints(List<Position> spawnPoints) {
         this.spawnPoints = new ArrayList<>(spawnPoints);
     }

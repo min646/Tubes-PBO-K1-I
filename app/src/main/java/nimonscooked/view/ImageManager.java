@@ -8,10 +8,8 @@ import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * Singleton class to manage and cache UI images for backgrounds, buttons, frames, and panels.
- * Provides helper methods to apply images to JavaFX nodes with fallback to solid colors.
- */
+// kelas singleton untuk manage dan cache gambar ui untuk background, button, frame, dan panel.
+// sediakan method helper untuk apply gambar ke node javafx dengan fallback ke warna solid.
 public class ImageManager {
     private static ImageManager instance;
     private final Map<String, Image> imageCache;
@@ -32,9 +30,7 @@ public class ImageManager {
         return instance;
     }
     
-    /**
-     * Load an image from resources with caching
-     */
+    // load gambar dari resource dengan cache
     public Image loadImage(String path) {
         if (imageCache.containsKey(path)) {
             return imageCache.get(path);
@@ -54,12 +50,10 @@ public class ImageManager {
         return null;
     }
     
-    /**
-     * Apply background image to a Region (Pane, VBox, HBox, etc.)
-     * @param region The JavaFX Region to apply background to
-     * @param imageName Image filename (e.g., "menu-bg.png")
-     * @param fallbackColor Fallback CSS color if image not found
-     */
+    // apply background gambar ke region (pane, vbox, hbox, dll)
+// @param region region javafx untuk apply background
+// @param imageName nama file gambar (misal "menu-bg.png")
+// @param fallbackColor warna fallback css jika gambar tidak ditemukan
     public void applyBackground(Region region, String imageName, String fallbackColor) {
         String path = BACKGROUNDS_PATH + imageName;
         Image image = loadImage(path);
@@ -81,14 +75,12 @@ public class ImageManager {
             );
             region.setBackground(new Background(bgImage));
         } else {
-            // Fallback to solid color
+            // fallback ke warna solid
             region.setStyle("-fx-background-color: " + fallbackColor + ";");
         }
     }
     
-    /**
-     * Apply tiled/repeated background image
-     */
+    // Apply tiled/repeated background image
     public void applyTiledBackground(Region region, String imageName, String fallbackColor) {
         String path = BACKGROUNDS_PATH + imageName;
         Image image = loadImage(path);
@@ -107,13 +99,11 @@ public class ImageManager {
         }
     }
     
-    /**
-     * Create an image-based button with normal and hover states
-     * @param normalImage Normal state image filename
-     * @param hoverImage Hover state image filename
-     * @param width Button width
-     * @param height Button height
-     */
+    // buat button berbasis gambar dengan state normal dan hover
+// @param normalImage nama gambar state normal
+// @param hoverImage nama gambar state hover
+// @param width lebar button
+// @param height tinggi button
     public Button createImageButton(String normalImage, String hoverImage, double width, double height) {
         Button button = new Button();
         button.setPrefSize(width, height);
@@ -134,20 +124,16 @@ public class ImageManager {
                 button.setOnMouseExited(e -> applyButtonImage(button, normal));
             }
         } else {
-            // Fallback to simple style
+            // fallback ke style sederhana
             button.setStyle(
-                "-fx-background-color: #34495e; " +
-                "-fx-text-fill: white; " +
-                "-fx-cursor: hand;"
+                "-fx-background-color: #34495e; " +"-fx-text-fill: white; " +"-fx-cursor: hand;"
             );
         }
         
         return button;
     }
     
-    /**
-     * Apply image to existing button with normal and hover states
-     */
+    // apply gambar ke button existing dengan state normal dan hover
     public void applyButtonImages(Button button, String normalImage, String hoverImage) {
         String normalPath = BUTTONS_PATH + normalImage;
         String hoverPath = BUTTONS_PATH + hoverImage;
@@ -182,25 +168,17 @@ public class ImageManager {
         );
         button.setBackground(new Background(bgImage));
         button.setStyle(
-            "-fx-cursor: hand; " +
-            "-fx-border-width: 0; " +
-            "-fx-background-insets: 0; " +
-            "-fx-text-fill: white; " +
-            "-fx-font-weight: bold;"
+            "-fx-cursor: hand; " +"-fx-border-width: 0; " +"-fx-background-insets: 0; " +"-fx-text-fill: white; " +"-fx-font-weight: bold;"
         );
     }
     
     
-    /**
-     * Clear image cache
-     */
+    // Clear image cache
     public void clearCache() {
         imageCache.clear();
     }
     
-    /**
-     * Get cached image count (for debugging)
-     */
+    // ambil jumlah image cache (untuk debug)
     public int getCachedImageCount() {
         return imageCache.size();
     }

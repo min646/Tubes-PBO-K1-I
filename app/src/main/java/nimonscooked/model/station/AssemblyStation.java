@@ -76,7 +76,7 @@ public class AssemblyStation extends Station {
                 plate.placeDish(dish);
                 
                 // HASIL: Piring+dish DILETAKKAN DI STATION (chef tidak memegang lagi)
-                station.takeItem(); // Remove ingredient
+                station.takeItem(); // ambil bahan
                 station.placeItem(plate); // Place plate with dish
                 chef.setInventory(null);
                 return;
@@ -85,7 +85,7 @@ public class AssemblyStation extends Station {
                 Dish dish = plate.getDish();
                 if (!dish.isComplete()) {
                     dish.addComponent(ing);
-                    station.takeItem(); // Remove ingredient from station
+                    station.takeItem(); // ambil bahan dari station
                     return;
                 }
             }
@@ -96,27 +96,27 @@ public class AssemblyStation extends Station {
             Ingredient ing = (Ingredient) chefItem;
             Plate plate = (Plate) stationItem;
             
-            // Case A: Plate is empty (create new dish)
+            // kasus a: piring kosong (buat hidangan baru)
             if (plate.canPlate()) {
                 Dish dish = new Dish();
                 dish.addComponent(ing);
                 plate.placeDish(dish);
-                chef.setInventory(null); // Remove ingredient from chef
+                chef.setInventory(null); // ambil bahan dari chef
                 return;
             }
             
-            // Case B: Plate already has incomplete dish (add to dish)
+            // kasus b: piring punya hidangan belum lengkap (tambah ke hidangan)
             if (plate.hasDish()) {
                 Dish dish = plate.getDish();
                 if (!dish.isComplete()) {
                     dish.addComponent(ing);
-                    chef.setInventory(null); // Remove ingredient from chef
+                    chef.setInventory(null); // ambil bahan dari chef
                     return;
                 }
             }
         }
         
-        // Remove utensil-related assembly (pot/pan not used)
+        // hapus assembly berbasis peralatan (pot/pan tidak dipakai)
         
         // ========== Other Assembly Operations ==========
         

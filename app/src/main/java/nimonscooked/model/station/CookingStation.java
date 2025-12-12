@@ -62,24 +62,16 @@ public class CookingStation extends Station {
                     oven.addIngredient(plate);
                     chef.setInventory(null);
                     startCooking(chef);
-                    System.out.println("[COOKING] Auto-started cooking for " + chef.getId());
                     return;
-                } else {
-                    System.out.println("[OVEN] Plate rejected - must have a dish on it");
                 }
             }
         }
         
         // Case 2: Ambil dish yang sudah matang
         if (!chef.hasItem()) {
-            System.out.println("[OVEN] Checking pickup: isCooking=" + isCooking + 
-                ", cookingCompleted=" + cookingCompleted + ", isEmpty=" + oven.isEmpty());
-            
             if (!oven.isEmpty() && cookingCompleted) {
                 Plate plate = oven.extractPlate();
                 chef.pickUp(plate);
-                Dish dish = plate.getDish();
-                System.out.println("[OVEN] Chef picked up plate with dish (state: " + (dish != null ? dish.getState() : "NONE") + ")");
                 
                 isCooking = false;
                 cookingCompleted = false;
@@ -96,14 +88,14 @@ public class CookingStation extends Station {
             throw new InvalidInteractionException("No cooking device");
         }
         
-        // For oven, check dishInOven instead of contents
+        // untuk oven, cek dishInOven bukan contents
         if (device instanceof Oven) {
             Oven oven = (Oven) device;
             Plate plate = oven.getPlateInOven();
             if (plate == null || !plate.hasDish()) {
                 throw new InvalidInteractionException("Nothing to cook");
             }
-            // Set all ingredients in the dish to COOKING state
+            // set semua bahan dalam dish ke state COOKING
             Dish dish = plate.getDish();
             for (Preparable ingredient : dish.getComponents()) {
                 if (ingredient.canBeCooked()) {
@@ -115,7 +107,7 @@ public class CookingStation extends Station {
                 throw new InvalidInteractionException("Nothing to cook");
             }
             
-            // Set all ingredients to COOKING state
+            // set semua bahan ke state COOKING
             for (Preparable ingredient : device.getContents()) {
                 if (ingredient.canBeCooked()) {
                     ingredient.setState(IngredientState.COOKING);
@@ -181,7 +173,6 @@ public class CookingStation extends Station {
                     burnFood();
                 });
             } catch (InterruptedException e) {
-                System.out.println("[COOKING] Cooking thread interrupted");
                 Thread.currentThread().interrupt();
             }
         });
@@ -191,20 +182,16 @@ public class CookingStation extends Station {
     }
     
     private void burnFood() {
-        System.out.println("[COOKING] Food BURNED after 24 seconds!");
-        
         if (device != null) {
             if (device instanceof Oven) {
                 Oven oven = (Oven) device;
                 Plate plate = oven.getPlateInOven();
                 if (plate != null && plate.hasDish()) {
                     Dish dish = plate.getDish();
-                    // Burn
                     dish.burn();
-                    System.out.println("[COOKING] Dish BURNED! Name: " + dish.getDisplayInfo());
                 }
             } else {
-                // Burn ingredients in other cooking devices
+                // gosong bahan di device memasak lain
                 for (Preparable ingredient : device.getContents()) {
                     if (ingredient.canBeCooked()) {
                         ingredient.burn();
@@ -222,7 +209,6 @@ public class CookingStation extends Station {
             return;
         }
         cookingCompleted = true;
-        System.out.println("[COOKING] completeCooking() called, isCooking=" + isCooking + ", device=" + (device != null ? device.getClass().getSimpleName() : "null"));
         
         if (device != null && isCooking) {
             // Mark dish as complete if it's an oven
@@ -231,23 +217,17 @@ public class CookingStation extends Station {
                 Plate plate = oven.getPlateInOven();
                 if (plate != null && plate.hasDish()) {
                     Dish dish = plate.getDish();
-                    System.out.println("[COOKING] Cooking " + dish.getComponentCount() + " ingredients...");
                     
-                    // Cek apakah semua ingredient CHOPPED 
+                    // Cek apakah semua ingredient sudah dicincang atau dimasak
                     if (!dish.areAllIngredientsChoppedOrCooked()) {
-                        System.out.println("[COOKING] ERROR: Ada ingredient yang masih RAW! Dish menjadi Unknown/Burnt!");
-                        // Burn dish karena ada bahan RAW
                         burnFood();
                         return;
                     }
 
-                    // Cook 
+                    // Masak semua ingredient
                     for (Preparable ingredient : dish.getComponents()) {
-                        System.out.println("[COOKING] Ingredient: " + ingredient.getIngredientType() + 
-                            " (" + ingredient.getState() + ") canBeCooked=" + ingredient.canBeCooked());
                         if (ingredient.canBeCooked()) {
                             ingredient.cook();
-                            System.out.println("[COOKING] Cooked! New state: " + ingredient.getState());
                         }
                     }
                     dish.markAsComplete();
@@ -261,13 +241,10 @@ public class CookingStation extends Station {
                     Recipe matchedRecipe = findMatchingRecipe(pizzaType);
                     if (matchedRecipe != null) {
                         dish.setRecipe(matchedRecipe);
-                        System.out.println("[COOKING] " + matchedRecipe.getName() + " is ready!");
-                    } else {
-                        System.out.println("[COOKING] Unknown dish is ready");
                     }
                 }
             } else {
-                // For other cooking devices, cook contents
+                // untuk device lain, masak isinya
                 for (Preparable ingredient : device.getContents()) {
                     if (ingredient.canBeCooked()) {
                         ingredient.cook();
@@ -277,7 +254,6 @@ public class CookingStation extends Station {
         }
         
         usingChef = null; // chef bebas
-        System.out.println("[COOKING] Cooking complete, entering burn phase");
     }
     
     private Recipe findMatchingRecipe(String pizzaType) {

@@ -15,13 +15,12 @@ public class Main extends Application{
             GameController controller = new GameController();
             controller.initialize(primaryStage);
 
-            // window
+            // Setup window
             primaryStage.setTitle("Nimonscooked - Pizza Kitchen");
             primaryStage.setResizable(false);
             
-            // CLOSE
+            // Handle window close
             primaryStage.setOnCloseRequest(event -> {
-                System.out.println("Menutup aplikasi...");
                 Platform.exit();
                 System.exit(0);
             });
@@ -29,7 +28,6 @@ public class Main extends Application{
             primaryStage.show();
 
         } catch (Exception e) {
-            System.err.println("Gagal memulai aplikasi: ");
             e.printStackTrace();
         }
     }

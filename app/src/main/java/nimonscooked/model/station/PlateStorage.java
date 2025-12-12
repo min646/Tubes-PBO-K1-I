@@ -44,7 +44,6 @@ public class PlateStorage extends Station {
                 Plate dirtyPlate = (Plate) item;
                 returnDirtyPlate(dirtyPlate);
                 chef.setInventory(null);
-                System.out.println("[PLATE_STORAGE] Dirty plate stored");
             } else {
                 throw new InvalidInteractionException(
                     "Plate Storage only accepts dirty plates. Use Washing Station for clean plates."
@@ -63,16 +62,12 @@ public class PlateStorage extends Station {
         takeOnePlate(chef);
     }
     
-    /**
-     * Take ONE plate from top of stack (bisa bersih atau kotor)
-     * Per SPEK: "Piring hanya bisa diambil 1 per 1"
-     * 
-     * Jika piring teratas kotor: ambil 1 piring kotor
-     * Jika piring teratas bersih: ambil 1 piring bersih
-     * 
-     * Per SPEK: "Piring bersih dapat diambil apabila tidak ada piring kotor
-     * yang berada di atas tumpukan"
-     */
+    // Take ONE plate from top of stack (bisa bersih atau kotor)
+// Per SPEK: "Piring hanya bisa diambil 1 per 1"
+// Jika piring teratas kotor: ambil 1 piring kotor
+// Jika piring teratas bersih: ambil 1 piring bersih
+// Per SPEK: "Piring bersih dapat diambil apabila tidak ada piring kotor
+// yang berada di atas tumpukan"
     private void takeOnePlate(Chef chef) {
         if (plateStack.isEmpty()) {
             throw new InvalidInteractionException("No plates available");
@@ -82,26 +77,20 @@ public class PlateStorage extends Station {
         
         // Check: jika mau ambil clean plate tapi ada dirty di atas
         if (!plate.isDirty()) {
-            // This is a clean plate at top, which means no dirty plates above
+            // ini piring bersih di atas, yang berarti tidak ada piring kotor di atas
             // Safe to take
         }
         
         // Pop one plate (bisa clean atau dirty)
         Plate takenPlate = plateStack.pop();
         chef.pickUp(takenPlate);
-        
-        String plateType = takenPlate.isDirty() ? "dirty" : "clean";
-        System.out.println("[PLATE_STORAGE] Chef took 1 " + plateType + " plate");
     }
     
-    /**
-     * Return dirty plate to top of stack
-     * Ref Spek: "Piring kotor yang berasal dari serving akan langsung
-     * dikirim ke bagian paling atas stack"
-     * 
-     * This is called by interact() when chef places dirty plate OR
-     * by ServingCounter after serving automatically
-     */
+    // Return dirty plate to top of stack
+// Ref Spek: "Piring kotor yang berasal dari serving akan langsung
+// dikirim ke bagian paling atas stack"
+// ini dipanggil oleh interact() saat chef letakkan piring kotor ATAU
+// by ServingCounter after serving automatically
     public void returnDirtyPlate(Plate plate) {
         if (!plate.isDirty()) {
             throw new IllegalArgumentException("Plate must be dirty");
@@ -110,9 +99,7 @@ public class PlateStorage extends Station {
         plateStack.push(plate);
     }
     
-    /**
-     * Return multiple dirty plates to top of stack
-     */
+    // Return multiple dirty plates to top of stack
     public void returnDirtyPlates(List<Plate> plates) {
         for (Plate plate : plates) {
             if (!plate.isDirty()) {

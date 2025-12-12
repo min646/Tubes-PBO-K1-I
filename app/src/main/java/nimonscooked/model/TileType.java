@@ -1,8 +1,6 @@
 package nimonscooked.model;
 
-/**
- * Enumeration for different types of tiles in the map.
- */
+// Enum untuk tipe tile di map
 public enum TileType {
     FLOOR("Floor"),           // Walkable floor (.)
     WALL("Wall"),             // Wall/Obstacle (X)
@@ -19,9 +17,7 @@ public enum TileType {
         return displayName;
     }
     
-    /**
-     * Check if this tile type is walkable
-     */
+    // Cek apakah tile type bisa dilalui
     public boolean isWalkable() {
         switch (this) {
             case FLOOR:

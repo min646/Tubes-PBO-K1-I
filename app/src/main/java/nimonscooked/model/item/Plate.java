@@ -2,11 +2,8 @@ package nimonscooked.model.item;
 
 import java.util.HashSet;
 
-/**
-Class untuk piring bersih maupun kotor
-Piring kotor bisa ditumpuk (stack)
-*/
-import java.util.HashSet;
+// Class untuk piring bersih maupun kotor
+// Piring kotor bisa ditumpuk (stack)
 import nimonscooked.exception.InvalidInteractionException;
 
 public class Plate extends KitchenUtensil {

@@ -1,8 +1,6 @@
 package nimonscooked.model.item;
 
-/**
-Abstract class untuk semua item yang bisa dipegang chef
-*/
+// Abstract class untuk semua item yang bisa dipegang chef
 
 public abstract class Item {
     protected String name;  // nama item, misal "TOMAT"

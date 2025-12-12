@@ -4,9 +4,7 @@ import nimonscooked.model.Chef;
 import nimonscooked.model.Position;
 import nimonscooked.model.item.Item;
 
-/**
- * Abstract base class for all interactive stations.
- */
+// abstract base class untuk semua interactive station
 public abstract class Station {
     protected Position position;
     protected Item heldItem;
@@ -17,21 +15,15 @@ public abstract class Station {
         this.heldItem = null;
     }
     
-    /**
-     * Interact with this station
-     * Ref Spek: "Pemain hanya dapat berinteraksi dengan station apabila
-     * berdiri di petak yang berdekatan (adjacent cell)"
-     */
+    // interaksi dengan station ini
+// Ref Spek: "Pemain hanya dapat berinteraksi dengan station apabila
+// berdiri di petak yang berdekatan (adjacent cell)"
     public abstract void interact(Chef chef);
     
-    /**
-     * Check if chef can interact with this station
-     */
+    // cek apakah chef bisa interaksi dengan station ini
     public abstract boolean canInteract(Chef chef);
     
-    /**
-     * Place item on station
-     */
+    // Place item on station
     public void placeItem(Item item) {
         if (heldItem != null) {
             throw new IllegalStateException("Station already has an item");
@@ -39,9 +31,7 @@ public abstract class Station {
         this.heldItem = item;
     }
     
-    /**
-     * Take item from station
-     */
+    // Take item from station
     public Item takeItem() {
         Item item = this.heldItem;
         this.heldItem = null;

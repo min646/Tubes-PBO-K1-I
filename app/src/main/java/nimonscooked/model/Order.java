@@ -33,10 +33,8 @@ public class Order {
         this.onExpiredCallback = null;
     }
     
-    /**
-     * Start countdown timer di background thread
-     * Thread akan tick setiap 1 detik dan update remainingTime
-     */
+    // Start countdown timer di background thread
+// Thread akan tick setiap 1 detik dan update remainingTime
     public void startTimer(Runnable onExpiredCallback) {
         this.onExpiredCallback = onExpiredCallback;
         
@@ -71,7 +69,6 @@ public class Order {
                     }
                 }
             } catch (InterruptedException e) {
-                System.out.println("[ORDER] Timer thread interrupted for: " + recipe.getName());
                 Thread.currentThread().interrupt();
             }
         });
@@ -81,25 +78,19 @@ public class Order {
         timerThread.start();
     }
     
-    /**
-     * Stop timer thread (dipanggil ketika order completed atau cancelled)
-     */
+    // Stop timer thread (dipanggil ketika order completed atau cancelled)
     public void stopTimer() {
         if (timerThread != null && timerThread.isAlive()) {
             timerThread.interrupt();
         }
     }
     
-    /**
-     * Pause timer countdown (dipanggil ketika game paused)
-     */
+    // Pause timer countdown (dipanggil ketika game paused)
     public void pauseTimer() {
         this.isPaused = true;
     }
     
-    /**
-     * Resume timer countdown (dipanggil ketika game resumed)
-     */
+    // Resume timer countdown (dipanggil ketika game resumed)
     public void resumeTimer() {
         this.isPaused = false;
     }
@@ -113,18 +104,14 @@ public class Order {
         stopTimer(); // Stop countdown ketika order selesai
     }
     
-    /**
-     * Check if order has expired
-     * Per SPEK: Setiap order memiliki time limit
-     */
+    // cek apakah order sudah expired
+// Per SPEK: Setiap order memiliki time limit
     public boolean isExpired() {
         return isExpired;
     }
     
-    /**
-     * Get remaining time in seconds
-     * Diupdate secara real-time oleh timer thread
-     */
+    // ambil sisa waktu dalam detik
+// Diupdate secara real-time oleh timer thread
     public int getRemainingTime() {
         return Math.max(0, remainingTime);
     }

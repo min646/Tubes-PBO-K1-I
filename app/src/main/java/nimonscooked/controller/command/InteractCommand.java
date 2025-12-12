@@ -7,9 +7,7 @@ import nimonscooked.model.Tile;
 import nimonscooked.model.item.Item;
 import nimonscooked.model.station.Station;
 
-/**
- * Command for chef interaction with stations
- */
+// command untuk chef interaksi dengan station
 public class InteractCommand implements Command {
     private Chef chef;
     private Stage stage;
@@ -25,7 +23,7 @@ public class InteractCommand implements Command {
         Position frontPos = chef.getPosition()
             .getAdjacentPosition(chef.getDirection());
         
-        // Check for station at that position
+        // cek station di posisi itu
         Station station = stage.getMap().getStationAt(frontPos);
         
         if (station != null && station.canInteract(chef)) {
@@ -38,13 +36,11 @@ public class InteractCommand implements Command {
         }
     }
     
-    /**
-     * Handle interaction with floor tiles (when no station is present)
-     * Logic:
-     * - Chef holds item + Tile empty -> Drop item to tile
-     * - Chef empty + Tile has item -> Pick up item from tile
-     * - Chef holds item + Tile has item -> Swap items
-     */
+    // Handle interaction with floor tiles (when no station is present)
+// Logic:
+// - Chef holds item + Tile empty -> Drop item to tile
+// - Chef empty + Tile has item -> Pick up item from tile
+// - Chef holds item + Tile has item -> Swap items
     private void handleTileInteraction(Position pos) {
         Tile targetTile = stage.getMap().getTile(pos);
         
@@ -55,7 +51,7 @@ public class InteractCommand implements Command {
         boolean chefHasItem = chef.hasItem();
         boolean tileHasItem = targetTile.hasItem();
         
-        // Case 1: SWAP - Chef holds item AND Tile has item -> Exchange
+        // kasus 1: SWAP - chef pegang item DAN tile punya item -> tukar
         if (chefHasItem && tileHasItem) {
             Item chefItem = chef.getInventory();
             Item tileItem = targetTile.getItem();
@@ -64,11 +60,9 @@ public class InteractCommand implements Command {
             targetTile.removeItem();
             targetTile.placeItem(chefItem);
             
-            System.out.println("[INTERACT] Swap: Chef gave " + chefItem.getName() + 
-                ", took " + tileItem.getName());
             stage.notifyObservers("ITEM_SWAPPED");
         }
-        // Case 2: DROP - Chef holds item AND Tile is empty -> Place item
+        // kasus 2: DROP - chef pegang item DAN tile kosong -> letakkan item
         else if (chefHasItem && !tileHasItem) {
             Item chefItem = chef.getInventory();
             targetTile.placeItem(chefItem);
@@ -77,7 +71,7 @@ public class InteractCommand implements Command {
             System.out.println("[INTERACT] Dropped " + chefItem.getName() + " to floor");
             stage.notifyObservers("ITEM_DROPPED");
         }
-        // Case 3: PICKUP - Chef empty AND Tile has item -> Take item
+        // kasus 3: PICKUP - chef kosong DAN tile punya item -> ambil item
         else if (!chefHasItem && tileHasItem) {
             Item tileItem = targetTile.getItem();
             chef.setInventory(tileItem);

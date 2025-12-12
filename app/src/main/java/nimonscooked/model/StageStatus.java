@@ -1,8 +1,6 @@
 package nimonscooked.model;
 
-/**
- * Enum representing the status of a stage
- */
+// enum representasi status stage
 public enum StageStatus {
     NOT_STARTED("Not Started"),
     IN_PROGRESS("In Progress"),

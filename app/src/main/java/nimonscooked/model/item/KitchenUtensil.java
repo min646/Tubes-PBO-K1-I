@@ -3,9 +3,7 @@ package nimonscooked.model.item;
 import java.util.HashSet;
 import java.util.Set;
 
-/**
- * Abstract class untuk kitchen utensils
- */
+// Abstract class untuk kitchen utensils
 
 public abstract class KitchenUtensil extends Item {
     protected Set<Preparable> contents;  // ingredient yang ada di dalam

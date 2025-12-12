@@ -13,7 +13,9 @@ import nimonscooked.util.GameConfig;
 import nimonscooked.util.Observable;
 import nimonscooked.util.Observer;
 
+// Atur logika game untuk satu stage/level
 public class Stage implements Observable {
+    // State game
     private final Map map;
     private final List<Chef> chefs;
     private Chef activeChef;
@@ -21,18 +23,26 @@ public class Stage implements Observable {
     private final List<Order> activeOrders;
     private final RecipeManager recipeManager;
     private final List<Observer> observers;
+    
+    // Aturan game
     private final int maxConsecutiveFailures;
     private final int stageDuration;
-    private int orderCounter; // Incrementing order number per SPEK (sequential)
+    
+    // Progress game
+    private int orderCounter;
     private int score;
     private int consecutiveFailures;
     private StageStatus status;
     private long startTime;
     private long lastOrderSpawnTime;
+    
+    // State pause
     private boolean isPaused;
-    private long pausedTime; // Total time spent paused
+    private long pausedTime;
     private long pauseStartTime;
-    private boolean gameOverNotified; // Prevent duplicate game over notifications
+    
+    // Notifikasi
+    private boolean gameOverNotified;
     
     public Stage(Map map) {
         this.map = map;
@@ -53,22 +63,17 @@ public class Stage implements Observable {
         this.gameOverNotified = false;
     }
     
+    // Setup stage: spawn chef, setup observer, buat order pertama
     public void initialize() {
         // Spawn chefs at spawn points
         List<Position> spawnPoints = map.getSpawnPoints();
-        System.out.println("[INIT] Spawn points: " + spawnPoints);
         
         chefs.add(new Chef("chef1", "Chef Kebin", spawnPoints.get(0)));
         chefs.add(new Chef("chef2", "Chef Stewart", spawnPoints.get(1)));
         
-        System.out.println("[INIT] Chef 1 spawned at " + spawnPoints.get(0));
-        System.out.println("[INIT] Chef 2 spawned at " + spawnPoints.get(1));
-        
         // Set first chef as active
         activeChef = chefs.get(0);
         activeChef.switchActive();
-        
-        System.out.println("[INIT] Active chef: " + activeChef.getId());
         
         // Generate first order immediately
         generateNewOrder();
@@ -76,7 +81,7 @@ public class Stage implements Observable {
             activeOrders.add(orderQueue.poll());
         }
         
-        // Set status and start time
+        // Set status dan start time
         status = StageStatus.IN_PROGRESS;
         startTime = System.currentTimeMillis();
         lastOrderSpawnTime = startTime;
@@ -84,20 +89,21 @@ public class Stage implements Observable {
         notifyObservers("STAGE_INITIALIZED");
     }
     
+    // Bikin order baru dengan random recipe
     public void generateNewOrder() {
         Recipe recipe = recipeManager.getRandomRecipe();
-        int orderPos = ++orderCounter; // Sequential numbering
+        int orderPos = ++orderCounter;
         Order order = new Order(orderPos, recipe);
         
-        // Start timer thread dengan callback untuk handle expiration
-        order.startTimer(() -> {
-            handleOrderExpired(order);
-        });
+        // Callback saat order expired
+        order.startTimer(() -> handleOrderExpired(order));
         
         orderQueue.add(order);
     }
     
-    // Observer pattern
+    
+    // Observer pattern implementation
+    
     @Override
     public void addObserver(Observer o) {
         observers.add(o);
@@ -114,83 +120,86 @@ public class Stage implements Observable {
             observer.update(this, arg);
         }
     }
-
-        // Stage.java (continued)
+    
+    // Game loop utama
+    
+    // Update game state setiap frame
     public void update(double deltaTime) {
-        if (status != StageStatus.IN_PROGRESS) return;
-        if (isPaused) return; // Skip all updates when paused
-        
-        // Per SPEK: Check for expired orders
-        checkExpiredOrders();
-        
-        // Update all stations with progress (cutting, cooking, washing)
-        for (Station station : map.getAllStations()) {
-            switch (station) {
-                case CuttingStation cs -> {
-                    if (cs.isCutting() && cs.getProgress() >= 100) {
-                        cs.completeCutting();
-                        notifyObservers("CUTTING_COMPLETE");
-                    }
-                }
-                case CookingStation cs -> {
-                    if (cs.isCooking() && cs.getProgress() >= 100) {
-                        cs.completeCooking();
-                        notifyObservers("COOKING_COMPLETE");
-                    }
-                }
-                case WashingStation ws -> {
-                    if (ws.isWashing() && ws.getProgress() >= 100) {
-                        ws.completeWashing();
-                        notifyObservers("WASHING_COMPLETE");
-                    }
-                }
-                default -> {}
-            }
+        if (status != StageStatus.IN_PROGRESS || isPaused) {
+            return;
         }
         
-        // Spawn new orders periodically (every 15s) up to MAX_ACTIVE_ORDERS
-        long currentTime = System.currentTimeMillis();
-        if (currentTime - lastOrderSpawnTime >= GameConfig.ORDER_SPAWN_INTERVAL) {
-            if (activeOrders.size() < GameConfig.MAX_ACTIVE_ORDERS) {
-                generateNewOrder();
-                if (!orderQueue.isEmpty()) {
-                    activeOrders.add(orderQueue.poll());
-                    notifyObservers("NEW_ORDER");
-                    System.out.println("[ORDER] New order spawned (" + activeOrders.size() + "/" + GameConfig.MAX_ACTIVE_ORDERS + ")");
-                }
-                lastOrderSpawnTime = currentTime;
-            }
-        }
+        // Update progress di semua station
+        updateStationProgress();
         
-        // Also spawn from queue if space available and queue has orders
-        if (activeOrders.size() < GameConfig.MAX_ACTIVE_ORDERS && !orderQueue.isEmpty()) {
-            activeOrders.add(orderQueue.poll());
-            notifyObservers("NEW_ORDER");
-        }
+        // Spawn order baru sesuai schedule
+        spawnNewOrders();
         
-        // Check game over conditions
+        // Cek kondisi game over
         checkGameOver();
     }
     
-    /**
-     * Per SPEK: Check for expired orders and handle them
-     * "Setiap satu order berhasil diselesaikan, akan muncul satu order baru.
-     * Order terus bermunculan hingga permainan berakhir."
-     * 
-     * CATATAN: Dengan threading, expired check sekarang dihandle oleh timer callback
-     * Method ini tetap ada untuk backward compatibility dan manual checking jika perlu
-     */
-    private void checkExpiredOrders() {
-        // Dengan timer thread, expiration akan dihandle via callback
-        // Tidak perlu lagi loop check manual - timer akan auto-trigger handleOrderExpired
+    // Cek progress di semua station (cutting, cooking, washing)
+    private void updateStationProgress() {
+        for (Station station : map.getAllStations()) {
+            if (station instanceof CuttingStation cs) {
+                updateCuttingProgress(cs);
+            } else if (station instanceof CookingStation cs) {
+                updateCookingProgress(cs);
+            } else if (station instanceof WashingStation ws) {
+                updateWashingProgress(ws);
+            }
+        }
     }
     
-    /**
-     * Handle ketika order expired (dipanggil oleh timer thread callback)
-     */
-    private void handleOrderExpired(Order expiredOrder) {
-        System.out.println("[ORDER] Expired (via timer): " + expiredOrder.getRecipeName());
+    // Cek apakah cutting selesai
+    private void updateCuttingProgress(CuttingStation cs) {
+        if (cs.isCutting() && cs.getProgress() >= 100) {
+            cs.completeCutting();
+            notifyObservers("CUTTING_COMPLETE");
+        }
+    }
+    
+    // Cek apakah cooking selesai
+    private void updateCookingProgress(CookingStation cs) {
+        if (cs.isCooking() && cs.getProgress() >= 100) {
+            cs.completeCooking();
+            notifyObservers("COOKING_COMPLETE");
+        }
+    }
+    
+    // Cek apakah washing selesai
+    private void updateWashingProgress(WashingStation ws) {
+        if (ws.isWashing() && ws.getProgress() >= 100) {
+            ws.completeWashing();
+            notifyObservers("WASHING_COMPLETE");
+        }
+    }
+    
+    // Bikin order baru sesuai jadwal dan tempat kosong
+    private void spawnNewOrders() {
+        long currentTime = System.currentTimeMillis();
+        boolean canSpawnByInterval = (currentTime - lastOrderSpawnTime) >= GameConfig.ORDER_SPAWN_INTERVAL;
+        boolean hasSpaceForOrder = activeOrders.size() < GameConfig.MAX_ACTIVE_ORDERS;
         
+        // Spawn dari schedule interval
+        if (canSpawnByInterval && hasSpaceForOrder) {
+            generateNewOrder();
+            activeOrders.add(orderQueue.poll());
+            notifyObservers("NEW_ORDER");
+            lastOrderSpawnTime = currentTime;
+        }
+        
+        // Spawn dari queue jika ada space dan queue penuh
+        if (hasSpaceForOrder && !orderQueue.isEmpty()) {
+            activeOrders.add(orderQueue.poll());
+            notifyObservers("NEW_ORDER");
+        }
+    }    
+    // Penanganan order
+    
+    // Order timeout, hitung sebagai gagal dan bikin order baru
+    private void handleOrderExpired(Order expiredOrder) {
         // Remove dari active orders jika ada
         if (activeOrders.contains(expiredOrder)) {
             activeOrders.remove(expiredOrder);
@@ -199,96 +208,97 @@ public class Stage implements Observable {
             notifyObservers("ORDER_EXPIRED");
         }
     }
-
-    // Stage.java (continued)
+    
+    // Tukar chef yang aktif sekarang
     public void switchChef() {
-        // Ref Spek: "Pemain mengendalikan dua Chef dalam satu level, namun hanya
-        // satu Chef yang aktif dan dapat digerakkan pada satu waktu"
-        
-        activeChef.switchActive(); // Deactivate current
+        activeChef.switchActive();
         
         int currentIndex = chefs.indexOf(activeChef);
         int nextIndex = (currentIndex + 1) % chefs.size();
         
         activeChef = chefs.get(nextIndex);
-        activeChef.switchActive(); // Activate next
-        
-        System.out.println("[SWITCH] Switched to " + activeChef.getId() + " (" + activeChef.getName() + ") at " + activeChef.getPosition() + " facing " + activeChef.getDirection());
+        activeChef.switchActive();
         
         notifyObservers("CHEF_SWITCHED");
     }
-
-    // Stage.java (continued)
+    
+    // Tambah poin pemain
     public void addScore(int points) {
         this.score += points;
         notifyObservers("SCORE_UPDATED");
     }
-
+    
+    // Reset counter gagal berturut-turut
     public void resetConsecutiveFailures() {
         this.consecutiveFailures = 0;
     }
-
+    
+    // Order gagal: tambah counter gagal dan kurangi score
     public void handleFailedOrder(Order order) {
-        // Ref Spek: "Jika tidak ada yang cocok, berikan penalti"
         consecutiveFailures++;
         
-        // Deduct penalty from score (optional)
+        // potong poin karena penalty
         if (order != null) {
             score -= order.getPenalty();
         }
-        // Note: Score can go negative from penalties
         
         notifyObservers("ORDER_FAILED");
-        
-        // Check game over
         checkGameOver();
     }
-
+    
+    // Logika game over
+    
+    // Cek game sudah selesai atau tidak (timeout atau terlalu banyak gagal)
     public void checkGameOver() {
-        // Prevent duplicate notifications
         if (gameOverNotified) {
             return;
         }
         
-        // Per SPEK: Stage Over Condition 1: Time's Up!!!
-        // "Timer Countdown mencapai 0"
-        long elapsed = (System.currentTimeMillis() - startTime) / 1000; // seconds
-        
-        if (elapsed >= stageDuration) {
-            // Time's up - evaluate pass/fail
-            if (score >= GameConfig.SCORE_PASS_THRESHOLD) {
-                status = StageStatus.SUCCESS;
-                System.out.println("[GAME OVER] Time's up! PASSED with score: " + score);
-                gameOverNotified = true;
-                notifyObservers("GAME_OVER_SUCCESS");
-            } else {
-                status = StageStatus.FAIL;
-                System.out.println("[GAME OVER] Time's up! FAILED with score: " + score);
-                gameOverNotified = true;
-                notifyObservers("GAME_OVER_FAIL");
-            }
+        // Kondisi 1: Waktu habis
+        if (isTimeUp()) {
+            handleTimeUp();
             return;
         }
         
-        // Per SPEK: Stage Over Condition 2: Too Many Failed Orders
-        // "Trigger: Player gagal menyelesaikan X orders berturut-turut (misal: 5)
-        // Action: Stage langsung berakhir dengan status FAIL"
-        
+        // Kondisi 2: Terlalu banyak failure berturut-turut
         if (consecutiveFailures >= maxConsecutiveFailures) {
+            handleTooManyFailures();
+        }
+    }
+    
+    // Cek waktu sudah habis atau belum
+    private boolean isTimeUp() {
+        long elapsed = (System.currentTimeMillis() - startTime) / 1000;
+        return elapsed >= stageDuration;
+    }
+    
+    // Waktu habis, lihat score untuk pass atau fail
+    private void handleTimeUp() {
+        if (score >= GameConfig.SCORE_PASS_THRESHOLD) {
+            status = StageStatus.SUCCESS;
+            gameOverNotified = true;
+            notifyObservers("GAME_OVER_SUCCESS");
+        } else {
             status = StageStatus.FAIL;
-            System.out.println("[GAME OVER] Too many consecutive failures: " + consecutiveFailures);
             gameOverNotified = true;
             notifyObservers("GAME_OVER_FAIL");
         }
     }
     
-    /**
-     * Get remaining time in seconds
-     */
+    // Terlalu banyak gagal berturut-turut, game over
+    private void handleTooManyFailures() {
+        status = StageStatus.FAIL;
+        gameOverNotified = true;
+        notifyObservers("GAME_OVER_FAIL");
+    }
+    
+    // Hitung sisa waktu (detik)
     public int getRemainingTime() {
-        if (startTime == 0) return stageDuration;
+        if (startTime == 0) {
+            return stageDuration;
+        }
         
-        // Calculate total paused time including current pause if active
+        // Hitung total pause time termasuk pause aktif sekarang
         long totalPausedTime = pausedTime;
         if (isPaused && pauseStartTime > 0) {
             totalPausedTime += (System.currentTimeMillis() - pauseStartTime);
@@ -299,13 +309,15 @@ public class Stage implements Observable {
         return Math.max(0, remaining);
     }
     
-    // Pause/Resume methods
+    // Pause dan resume game
+    
+    // Pause semua order timer dan station
     public void pause() {
         if (!isPaused) {
             isPaused = true;
             pauseStartTime = System.currentTimeMillis();
             
-            // Pause semua order timers
+            // pause order timers
             for (Order order : activeOrders) {
                 order.pauseTimer();
             }
@@ -313,23 +325,22 @@ public class Stage implements Observable {
                 order.pauseTimer();
             }
             
-            // Pause semua cutting stations
+            // Pause cutting stations
             for (Station station : map.getAllStations()) {
                 if (station instanceof CuttingStation cs) {
                     cs.setGamePaused(true);
                 }
             }
-            
-            System.out.println("[STAGE] Paused (including " + (activeOrders.size() + orderQueue.size()) + " order timers and cutting stations)");
         }
     }
     
+    // Resume semua order timer dan station
     public void resume() {
         if (isPaused) {
             isPaused = false;
             pausedTime += (System.currentTimeMillis() - pauseStartTime);
             
-            // Resume semua order timers
+            // resume order timers
             for (Order order : activeOrders) {
                 order.resumeTimer();
             }
@@ -337,14 +348,12 @@ public class Stage implements Observable {
                 order.resumeTimer();
             }
             
-            // Resume semua cutting stations
+            // Resume cutting stations
             for (Station station : map.getAllStations()) {
                 if (station instanceof CuttingStation cs) {
                     cs.setGamePaused(false);
                 }
             }
-            
-            System.out.println("[STAGE] Resumed (including order timers and cutting stations), total paused time: " + pausedTime + "ms");
         }
     }
     
@@ -352,11 +361,29 @@ public class Stage implements Observable {
         return isPaused;
     }
     
-    // Getters
-    public Map getMap() { return map; }
-    public List<Chef> getChefs() { return chefs; }
-    public Chef getActiveChef() { return activeChef; }
-    public List<Order> getActiveOrders() { return activeOrders; }
-    public int getScore() { return score; }
-    public StageStatus getStatus() { return status; }
+    // Getter methods
+    
+    public Map getMap() {
+        return map;
+    }
+    
+    public List<Chef> getChefs() {
+        return chefs;
+    }
+    
+    public Chef getActiveChef() {
+        return activeChef;
+    }
+    
+    public List<Order> getActiveOrders() {
+        return activeOrders;
+    }
+    
+    public int getScore() {
+        return score;
+    }
+    
+    public StageStatus getStatus() {
+        return status;
+    }
 }

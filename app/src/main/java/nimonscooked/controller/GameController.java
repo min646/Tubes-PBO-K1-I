@@ -14,29 +14,35 @@ import nimonscooked.util.GameConfig;
 import nimonscooked.view.AudioManager;
 import nimonscooked.view.GameView;
 
+// Mengontrol jalannya game dan tangani input pemain
 public class GameController {
+    // ===== DEPENDENCIES =====
     private Game game;
     private GameView gameView;
     private StageController stageController;
     private MenuController menuController;
+    
+    // ===== STATE =====
     private AnimationTimer gameLoop;
     private boolean isPaused = false;
     private boolean gameOver = false;
-    private String lastMapType = "default"; // remember map type for restart
+    private String lastMapType = "default";
     private long lastMoveTime = 0;
+    // ===== INITIALIZATION =====
     
+    // Setup controller dan tampilin main menu
     public void initialize(javafx.stage.Stage primaryStage) {
-        // Initialize Model
+        // Inisialisasi model
         game = new Game();
         
-        // Initialize View
+        // Inisialisasi view
         gameView = new GameView();
         gameView.initialize(primaryStage);
         
-        // Initialize Controllers
+        // Inisialisasi controllers
         menuController = new MenuController(game, gameView, this);
         
-        // Show main menu
+        // Tampilkan main menu
         menuController.showMainMenu();
         
         // Setup keyboard input
@@ -51,40 +57,51 @@ public class GameController {
         });
     }
     
+    // Penanganan input keyboard
+    
+    // Tangani tombol yang ditekan pemain
     public void handleKeyPressed(KeyEvent event) {
-        // Block normal input if game over; allow R (restart) and M (menu)
+        // Saat game over, hanya izinkan R (restart) dan M (menu)
         if (gameOver) {
-            switch (event.getCode()) {
-                case R:
-                    restartStage();
-                    break;
-                case M:
-                    exitToMenu();
-                    break;
-                default:
-                    return; // ignore other keys
-            }
+            handleGameOverInput(event);
             return;
         }
         
-        // ESC always works (for pause/unpause)
+        // ESC selalu aktif untuk pause/unpause
         if (event.getCode() == javafx.scene.input.KeyCode.ESCAPE) {
             togglePause();
             return;
         }
         
-        // All other inputs only work when not paused
+        // Input lain hanya bekerja saat tidak sedang pause
         if (isPaused) {
             return;
         }
         
-        // Check movement cooldown
+        handleGameInput(event);
+    }
+    
+    // Saat game selesai, hanya terima R (restart) dan M (menu)
+    private void handleGameOverInput(KeyEvent event) {
+        switch (event.getCode()) {
+            case R:
+                restartStage();
+                break;
+            case M:
+                exitToMenu();
+                break;
+            default:
+                break;
+        }
+    }
+    
+    // Tangani input saat game sedang berjalan
+    private void handleGameInput(KeyEvent event) {
         long currentTime = System.currentTimeMillis();
         boolean canMove = (currentTime - lastMoveTime) >= GameConfig.MOVEMENT_COOLDOWN;
         boolean isShiftPressed = event.isShiftDown();
         
         switch (event.getCode()) {
-            // Movement (with cooldown) atau Dash (dengan Shift)
             case W:
                 handleMovementInput(Direction.UP, isShiftPressed, canMove, currentTime);
                 break;
@@ -97,19 +114,21 @@ public class GameController {
             case D:
                 handleMovementInput(Direction.RIGHT, isShiftPressed, canMove, currentTime);
                 break;
-            
-            // Actions
-            case Q: stageController.handlePickupDrop(); break;
-            case E: stageController.handleInteract(); break;
-            
-            // Switch chef
-            case TAB: stageController.handleSwitchChef(); break;
-            
-            default: break;
+            case Q:
+                stageController.handlePickupDrop();
+                break;
+            case E:
+                stageController.handleInteract();
+                break;
+            case TAB:
+                stageController.handleSwitchChef();
+                break;
+            default:
+                break;
         }
     }
     
-    // Helper: handle movement dengan dash check
+    // Cek cooldown dan shift-key untuk dash atau gerak normal
     private void handleMovementInput(Direction dir, boolean isShiftPressed, boolean canMove, long currentTime) {
         if (isShiftPressed) {
             stageController.handleDash(dir);
@@ -119,6 +138,9 @@ public class GameController {
         }
     }
     
+    // Siklus hidup game
+    
+    // Mulai permainan di map yang dipilih
     public void startGame(String mapType) {
         try {
             this.lastMapType = mapType;
@@ -126,7 +148,8 @@ public class GameController {
             
             gameView.showStage(game.getCurrentStage());
             stageController = new StageController(game.getCurrentStage(), gameView.getStageView());
-            // Wire 'M' key in pause overlay to return to main menu
+            
+            // Wire 'M' key dalam pause overlay untuk kembali ke main menu
             if (gameView.getStageView() != null) {
                 gameView.getStageView().setOnMenuAction(() -> exitToMenu());
             }
@@ -136,7 +159,6 @@ public class GameController {
             
             setupGameLoop();
             gameLoop.start();
-            
         } catch (Exception e) {
             System.err.println("Error starting game: " + e.getMessage());
         }
@@ -150,62 +172,86 @@ public class GameController {
                     if (game.getCurrentStage() != null) {
                         game.getCurrentStage().update(GameConfig.FRAME_TIME);
                         
-                        // Check game over
-                        if (game.getCurrentStage().getStatus() == StageStatus.FAIL ||
-                            game.getCurrentStage().getStatus() == StageStatus.SUCCESS) {
-                            handleGameOver();
-                        }
+                        // Cek apakah game selesai
+                        checkGameStatus();
                     }
                 }
-                // Always render to keep UI updated (including timer and pause overlay)
+                // Selalu render untuk update UI (timer dan pause overlay)
                 stageController.updateView();
             }
         };
     }
     
+    // Cek apakah game sudah berakhir
+    private void checkGameStatus() {
+        StageStatus status = game.getCurrentStage().getStatus();
+        if (status == StageStatus.FAIL || status == StageStatus.SUCCESS) {
+            handleGameOver();
+        }
+    }
+    
+    // Game selesai (menang atau kalah), freeze chef dan tampil hasil
     private void handleGameOver() {
         gameLoop.stop();
         gameOver = true;
-        // Freeze chefs (set action IDLE)
+        
+        // Freeze semua chefs (set action IDLE)
         for (Chef chef : game.getCurrentStage().getChefs()) {
             chef.setCurrentAction(ChefAction.IDLE);
         }
-        // Show enhanced overlay with restart
+        
+        // Tampilkan overlay dengan opsi restart/menu
         stageController.getStageView().showFinalGameOver(
             game.getCurrentStage().getStatus(),
-            () -> restartStage(),
-            () -> exitToMenu()
+            this::restartStage,
+            this::exitToMenu
         );
     }
-
+    
+    // Restart stage yang sama
     private void restartStage() {
         gameOver = false;
         startGame(lastMapType);
     }
     
+    // Pause atau lanjut permainan
     public void togglePause() {
         isPaused = !isPaused;
         
         if (isPaused) {
-            game.pauseStage();
-            AudioManager.getInstance().pauseMusic();
-            if (stageController != null && stageController.getStageView() != null) {
-                stageController.getStageView().showPauseOverlay();
-            }
+            pauseGame();
         } else {
-            game.resumeStage();
-            AudioManager.getInstance().resumeMusic();
-            if (stageController != null && stageController.getStageView() != null) {
-                stageController.getStageView().hidePauseOverlay();
-            }
+            resumeGame();
         }
     }
     
+    // Pause game dan tampil pause overlay
+    private void pauseGame() {
+        game.pauseStage();
+        AudioManager.getInstance().pauseMusic();
+        
+        if (stageController != null && stageController.getStageView() != null) {
+            stageController.getStageView().showPauseOverlay();
+        }
+    }
+    
+    // Lanjut game dan tutup pause overlay
+    private void resumeGame() {
+        game.resumeStage();
+        AudioManager.getInstance().resumeMusic();
+        
+        if (stageController != null && stageController.getStageView() != null) {
+            stageController.getStageView().hidePauseOverlay();
+        }
+    }
+    
+    // Kembali ke main menu dan stop game
     public void exitToMenu() {
         if (gameLoop != null) {
             gameLoop.stop();
         }
-        // Stop background music when exiting to menu
+        
+        // Hentikan musik background
         AudioManager.getInstance().stopMusic();
         game.exitToMenu();
         
