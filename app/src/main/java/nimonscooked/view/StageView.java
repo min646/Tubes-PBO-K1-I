@@ -93,7 +93,7 @@ public class StageView implements Observer {
     private void setupUI() {
         root = new BorderPane();
         // Set background behind the map canvas
-        root.setStyle("-fx-background-color: #34495e; -fx-padding: 0;"); // Remove gaps
+        root.setStyle("-fx-background-color: #182531ff; -fx-padding: 0;"); // Remove gaps
         
         // Create wrapper to hold root + overlays
         wrapper = new StackPane();
@@ -437,7 +437,7 @@ public class StageView implements Observer {
         if (cleanCount == 0) return;
         
         int plateSize = (int)(tileSize * 0.9);
-        int stackOffset = 3;
+        int stackOffset = 7;
         int baseOffsetX = (tileSize - plateSize) / 2;
         
         int baseY = screenY + (tileSize - plateSize) / 2;

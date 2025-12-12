@@ -61,6 +61,7 @@ public class StageController {
             if (station instanceof CuttingStation) {
                 CuttingStation cs = (CuttingStation) station;
                 if (cs.isCutting() && cs.getUsingChef() == chef) {
+                    cs.pauseCutting(chef);
                 }
             } else if (station instanceof CookingStation) {
                 // gerak

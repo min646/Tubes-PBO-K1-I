@@ -115,6 +115,11 @@ public class CuttingStation extends Station {
                 for (int tick = 0; tick <= totalTicks; tick++) {
                     if (!isCutting) break;
                     
+                    while (isPaused) {
+                        Thread.sleep(50);
+                        if (!isCutting) break;
+                    }
+
                     while (isGamePaused) {
                         Thread.sleep(50);
                         if (!isCutting) break;
