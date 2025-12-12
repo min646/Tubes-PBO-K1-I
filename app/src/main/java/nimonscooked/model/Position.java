@@ -2,35 +2,44 @@ package nimonscooked.model;
 
 import java.util.Objects;
 
+/**
+ * Value Object representing a position on the grid
+ */
 public class Position {
     private final int x;
     private final int y;
-
+    
     public Position(int x, int y) {
         this.x = x;
         this.y = y;
     }
-
+    
     public int getX() {
         return x;
     }
-
+    
     public int getY() {
         return y;
     }
-
-    //Logic movement untuk chef
-    public Position getAdjacentPosition(Direction dir) {
-        return new Position(this.x + dir.getDx(), this.y + dir.getDy());
-    }
-
+    
+    /**
+     * Check if this position is adjacent to another
+     */
     public boolean isAdjacent(Position other) {
-        int deltaX = Math.abs(this.x - other.x);
-        int deltaY = Math.abs(this.y - other.y);
-        // Bersebelahan jika total selisih jarak adalah 1 (tidak diagonal)
-        return (deltaX + deltaY) == 1;
+        int dx = Math.abs(this.x - other.x);
+        int dy = Math.abs(this.y - other.y);
+        
+        // Adjacent means exactly 1 tile away (not diagonal)
+        return (dx == 1 && dy == 0) || (dx == 0 && dy == 1);
     }
-
+    
+    /**
+     * Get position adjacent in a direction
+     */
+    public Position getAdjacentPosition(Direction dir) {
+        return new Position(x + dir.getDx(), y + dir.getDy());
+    }
+    
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -38,14 +47,14 @@ public class Position {
         Position position = (Position) o;
         return x == position.x && y == position.y;
     }
-
+    
     @Override
     public int hashCode() {
         return Objects.hash(x, y);
     }
-
+    
     @Override
     public String toString() {
-        return "Pos(" + x + "," + y + ")";
+        return "(" + x + ", " + y + ")";
     }
 }

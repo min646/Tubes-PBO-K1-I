@@ -1,24 +1,42 @@
 package nimonscooked.model;
 
+/**
+ * Enumeration for different types of tiles in the map.
+ */
 public enum TileType {
-    FLOOR(true, "."),
-    WALL(false, "X"),
-    STATION(false, "S"),
-    SPAWN_POINT(true, "V");
-
-    private final boolean isWalkable;
-    private final String symbol;
-
-    TileType(boolean isWalkable, String symbol) {
-        this.isWalkable = isWalkable;
-        this.symbol = symbol;
+    FLOOR("Floor"),           // Walkable floor (.)
+    WALL("Wall"),             // Wall/Obstacle (X)
+    STATION("Station"),       // Tile with station (C, R, A, etc)
+    SPAWN_POINT("Spawn");     // Chef spawn point (V)
+    
+    private final String displayName;
+    
+    TileType(String displayName) {
+        this.displayName = displayName;
     }
-
+    
+    public String getDisplayName() {
+        return displayName;
+    }
+    
+    /**
+     * Check if this tile type is walkable
+     */
     public boolean isWalkable() {
-        return isWalkable;
+        switch (this) {
+            case FLOOR:
+            case SPAWN_POINT:
+                return true;
+            case WALL:
+            case STATION:
+                return false;
+            default:
+                return false;
+        }
     }
-
-    public String getSymbol() {
-        return symbol;
+    
+    @Override
+    public String toString() {
+        return displayName;
     }
 }

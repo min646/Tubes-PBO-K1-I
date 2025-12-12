@@ -1,70 +1,153 @@
+// Chef.java
 package nimonscooked.model;
 
-import java.util.logging.Logger;
-
+import nimonscooked.exception.InvalidInteractionException;
+import nimonscooked.exception.InvalidMoveException;
+import nimonscooked.model.item.Dish;
+import nimonscooked.model.item.Ingredient;
+import nimonscooked.model.item.IngredientState;
 import nimonscooked.model.item.Item;
+import nimonscooked.model.item.Plate;
 
 public class Chef {
-    private static final Logger LOGGER = Logger.getLogger(Chef.class.getName());
-
-    private final String id;
-    private final String name;
+    private String id;
+    private String name;
     private Position position;
     private Direction direction;
     private Item inventory;
-    private ChefAction currentAction;
     private boolean isActive;
-
-    public Chef(String id, String name, Position startPos) {
+    private ChefAction currentAction;  // Per SPEK: atribut currentAction
+    
+    public Chef(String id, String name, Position position) {
         this.id = id;
         this.name = name;
-        this.position = startPos;
-        this.direction = Direction.RIGHT;
+        this.position = position;
+        this.direction = Direction.DOWN;
         this.inventory = null;
-        this.currentAction = ChefAction.IDLE;
         this.isActive = false;
+        this.currentAction = ChefAction.IDLE;
     }
-
-    public void move(Direction dir, Map map) {
-        this.direction = dir; // Selalu hadap ke arah tombol
-        Position nextPos = position.getAdjacentPosition(dir);
-
-        if (map.isWalkable(nextPos)) {
-            this.position = nextPos;
-            this.currentAction = ChefAction.MOVING;
-        } else {
-            LOGGER.fine(name + " bumped wall");
+    
+    public void move(Direction dir, Map map) throws InvalidMoveException {
+        Position targetPos = position.getAdjacentPosition(dir);
+        
+        if (!canMove(targetPos, map)) {
+            throw new InvalidMoveException(
+                "Cannot move to " + targetPos + ": tile not walkable"
+            );
         }
+        
+        // Update position and direction atomically
+        this.position = targetPos;
+        this.direction = dir;
     }
-
-    public void setInventory(Item item) {
-        this.inventory = item;
-    }
-
-    public Item getInventory() { return inventory; }
-
-    public boolean hasItem() { return inventory != null; }
-
-    public void setActive(boolean active) {
-        this.isActive = active;
-        if (!active) {
-            // Jika jadi tidak aktif, chef akan berhenti jalan
-            this.currentAction = ChefAction.IDLE;
+    
+    public boolean canMove(Position target, Map map) {
+        // Ref Spek: "Chef tidak dapat bergerak ke petak berisi dinding,
+        // station, atau chef lain"
+        
+        // Check bounds
+        if (!map.isValidPosition(target)) {
+            return false;
         }
+        
+        // Check if walkable (not wall, not station)
+        if (!map.isWalkable(target)) {
+            return false;
+        }
+        
+        // Check if another chef is there (from stage's chef list)
+        // This will be checked by StageController before calling move
+        
+        return true;
     }
-
-    public boolean isActive() { return isActive; }
-
-    public void setCurrentAction(ChefAction action) {
-        this.currentAction = action;
+    
+    public Item pickUp(Item item) {
+        // Chef hanya dapat memegang satu item dalam satu waktu
+        
+        if (inventory == null) {
+            // Ambil item jika tangan kosong
+            inventory = item;
+            return null;
+        }
+        
+        // Tukar ingredient dengan ingredient
+        if (inventory instanceof Ingredient && item instanceof Ingredient) {
+            Item swappedItem = inventory;
+            inventory = item;
+            return swappedItem;
+        }
+        
+        // Auto-plating: plate kosong ambil ingredient atau dish yang sudah jadi
+        if (inventory instanceof Plate) {
+            return attemptAutoPlating((Plate) inventory, item);
+        }
+        
+        // Tidak bisa ambil item - tangan sudah penuh
+        throw new InvalidInteractionException("Cannot pick up: inventory full");
     }
-
-    public boolean isBusy() {
-        // Logika Busy State
-        return currentAction == ChefAction.CUTTING || currentAction == ChefAction.WASHING || currentAction == ChefAction.INTERACTING;
+    
+    // Method helper: coba auto-plating ingredient/dish ke plate kosong
+    private Item attemptAutoPlating(Plate plate, Item item) {
+        if (!plate.canPlate()) {
+            return null; // Plate tidak kosong atau kotor
+        }
+        
+        if (item instanceof Ingredient) {
+            Ingredient ing = (Ingredient) item;
+            // Hanya auto-plate ingredient yang sudah dimasak/dipotong
+            if (ing.getState() == IngredientState.RAW) {
+                return null;
+            }
+            
+            Dish dish = new Dish();
+            dish.addComponent(ing);
+            plate.placeDish(dish);
+            return null;
+        }
+        
+        if (item instanceof Dish) {
+            Dish dish = (Dish) item;
+            // Hanya bisa plate dish yang sudah matang
+            if (!dish.isComplete()) {
+                throw new InvalidInteractionException("Cannot plate incomplete dish - must cook first");
+            }
+            
+            plate.placeDish(dish);
+            return null;
+        }
+        
+        return null;
     }
-
+    
+    public void putDown(Tile targetTile) {
+        if (inventory == null) {
+            throw new InvalidInteractionException("Nothing to put down");
+        }
+        
+        targetTile.placeItem(inventory);
+        inventory = null;
+    }
+    
+    public void switchActive() {
+        isActive = !isActive;
+    }
+    
+    // Getters & Setters
+    public String getId() { return id; }
+    public String getName() { return name; }
     public Position getPosition() { return position; }
     public Direction getDirection() { return direction; }
-    public String getName() { return name; }
+    public Item getInventory() { return inventory; }
+    public boolean hasItem() { return inventory != null; }
+    public boolean isActive() { return isActive; }
+    public boolean isBusy() { 
+        return currentAction == ChefAction.CUTTING || 
+               currentAction == ChefAction.WASHING; 
+    }
+    
+    public void setPosition(Position pos) { this.position = pos; }
+    public void setDirection(Direction dir) { this.direction = dir; }
+    public void setInventory(Item item) { this.inventory = item; }
+    public void setCurrentAction(ChefAction action) { this.currentAction = action; }
 }
