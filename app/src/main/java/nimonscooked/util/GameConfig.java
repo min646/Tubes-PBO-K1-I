@@ -35,7 +35,7 @@ public class GameConfig {
 
     // Skill dash
     public static final int DASH_DISTANCE = 3;
-    public static final long DASH_COOLDOWN_MS = 2000;
+    public static final long DASH_COOLDOWN_MS = 1500;
 
     // Kapasitas
     public static final int OVEN_CAPACITY = 3;

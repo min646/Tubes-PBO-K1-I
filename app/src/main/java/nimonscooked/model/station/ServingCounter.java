@@ -17,7 +17,6 @@ import nimonscooked.model.Stage;
 import nimonscooked.model.item.Dish;
 import nimonscooked.model.item.Item;
 import nimonscooked.model.item.Plate;
-import nimonscooked.model.station.PlateStorage;
 import nimonscooked.util.GameConfig;
 
 public class ServingCounter extends Station {

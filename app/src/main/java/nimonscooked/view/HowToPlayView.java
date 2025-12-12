@@ -87,7 +87,7 @@ public class HowToPlayView {
         // Title
         Label title = new Label("HOW TO PLAY");
         title.setFont(fontManager.getFont(42));
-        title.setStyle("-fx-text-fill: #ecf0f1; -fx-font-weight: bold;");
+        title.setStyle(("-fx-text-fill: #ffffffff; -fx-effect: dropshadow(three-pass-box, #34495e, 10, 0.0, 1, 1);"));
         
         // Content container untuk section
         contentContainer = new VBox(15);
@@ -167,10 +167,8 @@ public class HowToPlayView {
         backButton.setPrefSize(250, 50);
         // Pure CSS styling with preserved font family
         String backFamily = fontManager.getFont(20).getFamily();
-        String backBase = "-fx-background-color: #34495e; -fx-text-fill: white; -fx-padding: 10px 24px; -fx-background-radius: 10; -fx-border-color: transparent; -fx-cursor: hand; " +
-            "-fx-font-family: '" + backFamily + "'; -fx-font-size: 20px; -fx-font-weight: bold;";
-        String backHover = "-fx-background-color: #3d566e; -fx-text-fill: white; -fx-padding: 10px 24px; -fx-background-radius: 10; -fx-border-color: transparent; -fx-cursor: hand; " +
-            "-fx-font-family: '" + backFamily + "'; -fx-font-size: 20px; -fx-font-weight: bold;";
+        String backBase = "-fx-background-color: #34495e; -fx-text-fill: white; -fx-padding: 10px 24px; -fx-background-radius: 10; -fx-border-color: transparent; -fx-cursor: hand; " + "-fx-font-family: '" + backFamily + "'; -fx-font-size: 20px; -fx-font-weight: bold;";
+        String backHover = "-fx-background-color: #3d566e; -fx-text-fill: white; -fx-padding: 10px 24px; -fx-background-radius: 10; -fx-border-color: transparent; -fx-cursor: hand; " + "-fx-font-family: '" + backFamily + "'; -fx-font-size: 20px; -fx-font-weight: bold;";
         backButton.setStyle(backBase);
         backButton.setOnMouseEntered(e -> backButton.setStyle(backHover));
         backButton.setOnMouseExited(e -> backButton.setStyle(backBase));

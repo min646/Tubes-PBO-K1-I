@@ -11,7 +11,6 @@ import nimonscooked.model.ChefAction;
 import nimonscooked.model.Position;
 import nimonscooked.model.item.Item;
 import nimonscooked.model.item.Plate;
-import nimonscooked.model.station.WashingStorage;
 import nimonscooked.util.GameConfig;
 
 // Tempat mencuci piring kotor - hasil cucian otomatis dikirim ke storage

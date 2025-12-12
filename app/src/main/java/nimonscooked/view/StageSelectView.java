@@ -56,11 +56,11 @@ public class StageSelectView {
         // Title
         VBox topBar = new VBox(10);
         topBar.setAlignment(Pos.CENTER);
-        topBar.setPadding(new Insets(30, 20, 20, 20));
+        topBar.setPadding(new Insets(20, 15, 10, 10));
         
         Label title = new Label("SELECT STAGE");
-        title.setFont(fontManager.getFont(60));
-        title.setStyle("-fx-text-fill: #0a1b2dff; -fx-effect: dropshadow(three-pass-box, #55aaffff, 3, 0.0, 1, 1");
+        title.setFont(fontManager.getFont(45));
+        title.setStyle("-fx-text-fill: #ffffffff; -fx-effect: dropshadow(three-pass-box, #34495e, 10, 0.0, 1, 1);");
         
         topBar.getChildren().add(title);
         root.setTop(topBar);
@@ -69,7 +69,7 @@ public class StageSelectView {
         GridPane stageGrid = new GridPane();
         stageGrid.setHgap(10);
         stageGrid.setVgap(10);
-        stageGrid.setPadding(new Insets(20, 10, 20, 10));
+        stageGrid.setPadding(new Insets(10, 10, 10, 10));
         stageGrid.setAlignment(Pos.CENTER);
         
         for (int i = 0; i < STAGES.length; i++) {
@@ -85,13 +85,13 @@ public class StageSelectView {
         // Back
         HBox bottomBar = new HBox();
         bottomBar.setAlignment(Pos.CENTER);
-        bottomBar.setPadding(new Insets(20));
+        bottomBar.setPadding(new Insets(40));
         
         Button backButton = new Button("Back to Menu");
         backButton.setFont(fontManager.getFont(20));
         backButton.setPrefSize(200, 50);
         
-        // styling CSS murni dengan font family yang konsisten
+        // styling CSS murni
         String backFamily = fontManager.getFont(20).getFamily();
         String backBase = "-fx-background-color: #34495e; -fx-text-fill: white; -fx-padding: 10px 30px; -fx-background-radius: 8; -fx-border-color: transparent; -fx-cursor: hand; " +"-fx-font-family: '" + backFamily + "'; -fx-font-size: 20px;";
         String backHover = "-fx-background-color: #293b4dff; -fx-text-fill: white; -fx-padding: 10px 30px; -fx-background-radius: 8; -fx-border-color: transparent; -fx-cursor: hand; " +"-fx-font-family: '" + backFamily + "'; -fx-font-size: 20px;";
@@ -140,7 +140,7 @@ public class StageSelectView {
         
         // Stage info
         VBox infoBox = new VBox(5);
-        infoBox.setAlignment(Pos.CENTER_LEFT);
+        infoBox.setAlignment(Pos.CENTER);
         infoBox.setPadding(new Insets(10));
         
         Label targetLabel = new Label("Target: " + config.targetScore + " points");
